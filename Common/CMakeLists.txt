@@ -4,6 +4,9 @@ set(JF_COMMON_SOURCES
     System/TopicBus/topic_bus.c
     System/Daemon/daemon.c
     System/EventBus/event_bus.c
+    Device/Motor/dji_motor.c
+    Device/Motor/dm_motor.c
+    Device/Indicator/buzzer.c
 )
 
 set(JF_COMMON_INCLUDE_DIRS
@@ -11,6 +14,8 @@ set(JF_COMMON_INCLUDE_DIRS
     "${CMAKE_CURRENT_SOURCE_DIR}/Bsp"
     "${CMAKE_CURRENT_SOURCE_DIR}/Controller"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Motor"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Indicator"
     "${CMAKE_CURRENT_SOURCE_DIR}/System/TopicBus"
     "${CMAKE_CURRENT_SOURCE_DIR}/System/Daemon"
     "${CMAKE_CURRENT_SOURCE_DIR}/System/EventBus"
