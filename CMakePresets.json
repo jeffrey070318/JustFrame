@@ -1,0 +1,62 @@
+{
+    "version": 3,
+    "configurePresets": [
+        {
+            "name": "base",
+            "hidden": true,
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/${presetName}"
+        },
+        {
+            "name": "host-tests",
+            "inherits": "base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "JF_BUILD_HOST_TESTS": "ON"
+            }
+        },
+        {
+            "name": "template-minimal-DM_MC02_H723-Debug",
+            "inherits": "base",
+            "toolchainFile": "${sourceDir}/Boards/DM_MC02_H723/toolchain.cmake",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "ACTIVE_ROBOT": "template",
+                "ACTIVE_NODE": "minimal"
+            }
+        },
+        {
+            "name": "template-minimal-DM_MC02_H723-Release",
+            "inherits": "base",
+            "toolchainFile": "${sourceDir}/Boards/DM_MC02_H723/toolchain.cmake",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "ACTIVE_ROBOT": "template",
+                "ACTIVE_NODE": "minimal"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "host-tests",
+            "configurePreset": "host-tests"
+        },
+        {
+            "name": "template-minimal-DM_MC02_H723-Debug",
+            "configurePreset": "template-minimal-DM_MC02_H723-Debug"
+        },
+        {
+            "name": "template-minimal-DM_MC02_H723-Release",
+            "configurePreset": "template-minimal-DM_MC02_H723-Release"
+        }
+    ],
+    "testPresets": [
+        {
+            "name": "host-tests",
+            "configurePreset": "host-tests",
+            "output": {
+                "outputOnFailure": true
+            }
+        }
+    ]
+}

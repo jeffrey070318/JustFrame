@@ -1,0 +1,23 @@
+# 构建产物与本地预设
+build/
+CMakeUserPresets.json
+
+# IDE 与编辑器本地状态
+.vscode/
+.idea/
+.cache/
+.clangd/
+*.user
+*.jdebug.user
+
+# 编译与调试临时文件
+*.o
+*.d
+*.elf
+*.hex
+*.bin
+*.map
+*.lst
+__pycache__/
+*.pyc
+tmp/
