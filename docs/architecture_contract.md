@@ -4,11 +4,12 @@
 
 | 层级 | 目录 | 允许依赖 | 禁止依赖 |
 |---|---|---|---|
-| 共享底座 | `Common/` | 标准 C、CMSIS-DSP、板卡导出的中性 BSP 接口 | `Robots/`、具体芯片外设句柄、单车宏配置 |
-| 标准板卡 | `Boards/<board>/` | CubeMX 生成代码、HAL、FreeRTOS、芯片 BSP | `Robots/`、其他板卡目录 |
-| 兵种应用 | `Robots/<robot>/<node>/` | `Common/`、所绑定板卡的 BSP 接口、同兵种 `protocol/` | 其他兵种目录、其他板卡内部实现 |
+| BSP 契约 | `Common/Bsp/` | 标准 C（`<stdint.h>` / `<stdbool.h>` / `<stddef.h>`） | 任何 MCU HAL、芯片宏、`Boards/`、`Robots/` |
+| 共享底座 | `Common/` | 标准 C、CMSIS-DSP、`Common/Bsp/` 中性接口 | `Robots/`、具体芯片外设句柄、单车宏配置 |
+| 标准板卡 | `Boards/<board>/` | `Common/Bsp/`、CubeMX 生成代码、HAL、FreeRTOS | `Robots/`、其他板卡目录 |
+| 兵种应用 | `Robots/<robot>/<node>/` | `Common/`、所绑定板卡 `jf_board_pins.h`、同兵种 `protocol/` | 其他兵种目录、其他板卡内部实现、直接操作 HAL 句柄 |
 
-依赖方向固定为 `Robots -> Common -> Boards(中性接口)`，禁止反向包含。
+依赖关系为无环分层：`Common/Bsp` 作为唯一硬件接口真相源，由 `Boards` 实现、由 `Common` 与 `Robots` 消费。
 
 ## CubeMX 与标准板卡约定
 

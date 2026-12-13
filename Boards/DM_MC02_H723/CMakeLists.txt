@@ -1,20 +1,23 @@
-# DM_MC02_H723 标准板级构建：接入 CubeMX 生成规则并导出 jf_board_iface
+# DM_MC02_H723 标准板级构建：接入 CubeMX 生成规则、板级 BSP 实现并导出 jf_board_iface
 
 add_subdirectory(cmake/stm32cubemx)
 
 # 显式维护板级 BSP 源码清单，禁止使用 GLOB_RECURSE
 set(JF_BOARD_BSP_SOURCES
-    # 随板级 BSP 迁入逐项追加，例如：
-    # BSP/jf_bsp_can.c
-    # BSP/jf_bsp_uart.c
-    # BSP/jf_bsp_dwt.c
+    BSP/jf_bsp_dcache.c
+    BSP/jf_bsp_dwt.c
+    BSP/jf_bsp_gpio.c
+    BSP/jf_bsp_pwm.c
+    BSP/jf_bsp_can.c
+    BSP/jf_bsp_uart.c
+    BSP/jf_bsp_spi.c
+    BSP/jf_bsp_i2c.c
+    BSP/jf_bsp_usb.c
 )
 
-if(JF_BOARD_BSP_SOURCES)
-    target_sources(${CMAKE_PROJECT_NAME} PRIVATE ${JF_BOARD_BSP_SOURCES})
-endif()
+target_sources(${CMAKE_PROJECT_NAME} PRIVATE ${JF_BOARD_BSP_SOURCES})
 
-# 导出中性板级接口目标，供 Common（jf_common）与兵种节点统一链接
+# 导出中性板级接口目标（含板载引脚表与芯片数学库），供 Common 与兵种节点统一链接
 add_library(jf_board_iface INTERFACE)
 target_include_directories(jf_board_iface INTERFACE
     "${CMAKE_CURRENT_SOURCE_DIR}/BSP"
@@ -24,6 +27,7 @@ target_link_directories(jf_board_iface INTERFACE
     "${CMAKE_CURRENT_SOURCE_DIR}/Drivers/CMSIS/DSP/Lib/GCC"
 )
 target_link_libraries(jf_board_iface INTERFACE
+    jf_bsp_api
     stm32cubemx
     arm_cortexM7lfdp_math
     m

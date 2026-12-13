@@ -1,11 +1,12 @@
 /**
  * @file app_main.c
- * @brief 最小兵种节点入口模板，覆写板级弱钩子 JF_AppInit。
+ * @brief 最小兵种节点入口模板，仅通过平台无关 BSP 接口与板级引脚表完成初始化。
  */
 
-#include "jf_hal.h"
+#include "jf_board_pins.h"
+#include "jf_bsp_dwt.h"
 
 void JF_AppInit(void)
 {
-    /* 在此完成本节点外设参数覆写、模块初始化与任务创建。 */
+    jf_dwt_init(JF_BOARD_CPU_FREQ_MHZ);
 }

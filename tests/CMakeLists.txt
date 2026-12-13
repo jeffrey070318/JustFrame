@@ -10,6 +10,10 @@ target_compile_definitions(test_framework_smoke PRIVATE
     JF_HOST_TEST=1
 )
 
+target_compile_options(test_framework_smoke PRIVATE
+    -Wall -Wextra -Werror
+)
+
 target_link_libraries(test_framework_smoke PRIVATE
     jf_common
 )

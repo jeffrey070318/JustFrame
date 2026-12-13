@@ -8,6 +8,12 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 project(JustFrame LANGUAGES C ASM)
 
+# 平台无关 BSP 接口契约目标（纯 C 头文件，零 HAL 依赖，板卡实现层与共享层共同依赖）
+add_library(jf_bsp_api INTERFACE)
+target_include_directories(jf_bsp_api INTERFACE
+    "${CMAKE_CURRENT_SOURCE_DIR}/Common/Bsp"
+)
+
 option(JF_BUILD_HOST_TESTS "仅构建主机单元测试（跳过嵌入式固件目标）" OFF)
 
 if(JF_BUILD_HOST_TESTS)
@@ -52,7 +58,7 @@ message(STATUS "[JF] Board    : ${JF_TARGET_BOARD}")
 message(STATUS "[JF] Build    : ${CMAKE_BUILD_TYPE}")
 message(STATUS "[JF] Firmware : ${JF_FIRMWARE_NAME}")
 
-# 三层装配顺序：顶层创建固件目标 -> 板级底座（提供 jf_board_iface）-> 共享底座 -> 兵种节点
+# 三层装配顺序：顶层创建固件目标 -> 板级底座 -> 共享底座 -> 兵种节点
 add_executable(${CMAKE_PROJECT_NAME})
 set(JF_FIRMWARE_TARGET ${CMAKE_PROJECT_NAME})
 

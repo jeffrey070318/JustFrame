@@ -1,6 +1,8 @@
 # 标准板卡目录（Boards）
 
-`Boards/<board>/` 按标准化主控板 PCB 划分（例如 `DM_MC02_H723`、`DJI_C_F407`），每个目录自包含一份完整 CubeMX 工程与板级 BSP。
+`Boards/<board>/` 按标准化主控板 PCB 划分（例如 `DM_MC02_H723`、`DJI_C_F407`），每个目录自包含一份完整 CubeMX 工程、板级 BSP 实现（`.c`）与板载引脚映射头（`jf_board_pins.h`）。
+
+所有板卡共同实现 [Common/Bsp/](../Common/Bsp) 中唯一的平台无关 C 接口头文件，避免多板各自维护头文件副本导致签名漂移。
 
 ## 目录布局
 
@@ -8,8 +10,8 @@
 Boards/<board>/
 ├── board.cmake           # 声明 JF_BOARD_TOOLCHAIN（相对本目录的工具链路径）
 ├── toolchain.cmake       # 薄包装工具链，修正相对链接脚本路径，避免修改 CubeMX 生成文件
-├── CMakeLists.txt        # 导入 stm32cubemx，挂接板级 BSP 并导出 jf_board_iface
-├── BSP/                  # 板级外设薄封装（含运行期参数覆写接口）
+├── CMakeLists.txt        # 导入 stm32cubemx，挂接板级 BSP 实现并导出 jf_board_iface
+├── BSP/                  # 板级外设实现（.c）与板载逻辑引脚映射 jf_board_pins.h
 ├── Core/                 # CubeMX 生成
 ├── Drivers/              # HAL / CMSIS
 ├── Middlewares/          # FreeRTOS / CMSIS-DSP / USB
@@ -23,19 +25,23 @@ Boards/<board>/
 set(JF_BOARD_TOOLCHAIN "toolchain.cmake")
 ```
 
-## BSP 中性接口契约
+## BSP 实现清单（对应 `Common/Bsp/` 契约）
 
-| 模块 | 必须提供的核心能力 | 运行期覆写要求 |
+| 契约头文件 | 核心能力 | 运行期覆写与隔离要求 |
 |---|---|---|
-| `jf_bsp_can.h` | 中性句柄别名、过滤配置、发帧、静态表路由分发、收发统计 | 支持切经典 CAN / FD 模式与 FIFO |
-| `jf_bsp_uart.h` | DMA 空闲接收、双缓冲、发送接口、静态表路由分发 | 支持按节点配置重设波特率、校验与停止位 |
-| `jf_bsp_spi.h` | 阻塞/DMA 读写、片选封装、中断回调注册 | 按需支持分频配置 |
-| `jf_bsp_pwm.h` | 通道启停、占空比与频率设置 | 支持运行期改频与占空比 |
-| `jf_bsp_dwt.h` | 周期计数初始化、高精度时间间隔读取、微秒级耗时统计 | — |
-| `jf_bsp_usb.h` | 屏蔽全速/高速 CDC 发送函数名差异 | — |
-| `jf_bsp_dcache.h` | DMA 收发区 Cache 清理/失效封装（无 D-Cache 平台为空操作） | — |
+| `jf_bsp_status.h` | 统一错误码 `jf_status_t` | 纯 C 公共头 |
+| `jf_bsp_dcache.h` | DMA 缓存行 Clean / Invalidate | 无 D-Cache 平台为空实现 |
+| `jf_bsp_dwt.h` | 64 位无回绕微秒计时、超时器、耗时统计 | 临界区防 32 位回绕竞态 |
+| `jf_bsp_can.h` | 逻辑总线、不透明句柄、掩码路由、Bus-Off 自恢复、诊断计数 | 支持 Classic 1M / FD 5M 切换 |
+| `jf_bsp_uart.h` | 逻辑端口、32B 对齐 DMA 空闲接收、带 `ctx` 回调、错误自恢复 | 支持波特率、物理数据位、校验、停止位覆写 |
+| `jf_bsp_pwm.h` | 逻辑定时器通道、动态改周期/频率与占空比 | 按芯片时钟树重算最优预分频 |
+| `jf_bsp_gpio.h` | 逻辑引脚读写翻转、带 `ctx` EXTI 回调 | 物理引脚号封装在 `jf_board_pins.h` |
+| `jf_bsp_spi.h` | 逻辑总线、片选管理、阻塞/IT/DMA 收发与全双工 | 自动处理 DMA D-Cache |
+| `jf_bsp_i2c.h` | 逻辑总线、7 位地址自动换算、收发与 8/16 位寄存器访问 | 自动处理 DMA D-Cache |
+| `jf_bsp_usb.h` | USB CDC 回调、就绪/忙查询与异步发包 | 屏蔽全速/高速设备栈差异 |
 
 ## 接入原则
 
 - 不修改 `.ld` 链接脚本，不在 `cmake/gcc-arm-none-eabi.cmake` 中夹带框架自定义变量。
+- BSP 实现层严禁向上暴露 HAL 句柄、芯片寄存器类型或具体业务模块依赖。
 - 新增板卡后，先让节点在 `node.cmake` 中绑定该板卡名，再运行 `python scripts/generate_cmake_presets.py` 刷新预设。

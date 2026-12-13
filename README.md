@@ -11,6 +11,7 @@ JustFrame/
 ├── cmake/                      # 公共构建辅助函数
 ├── Common/                     # 跨板、跨兵种共享底座（编译为 jf_common）
 │   ├── Algorithm/              # 滤波、观测器、运动学与基础数学
+│   ├── Bsp/                    # 平台无关 BSP 唯一接口契约头（纯 C，零 HAL 依赖）
 │   ├── Controller/             # 通用控制律（PID / LQR / MPC / SMC / LESO / 功率）
 │   ├── Device/                 # 外设纯驱动与协议解析（不含硬件接线实例）
 │   ├── System/                 # TopicBus / EventBus / Daemon / DualBoard / State
