@@ -19,6 +19,9 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE ${JF_BOARD_BSP_SOURCES})
 
 # 导出中性板级接口目标（含板载引脚表与芯片数学库），供 Common 与兵种节点统一链接
 add_library(jf_board_iface INTERFACE)
+target_compile_definitions(jf_board_iface INTERFACE
+    JF_USE_FREERTOS=1
+)
 target_include_directories(jf_board_iface INTERFACE
     "${CMAKE_CURRENT_SOURCE_DIR}/Bsp"
     "${CMAKE_CURRENT_SOURCE_DIR}/Drivers/CMSIS/DSP/Include"

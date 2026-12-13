@@ -35,11 +35,11 @@
 
 | 机制 | 位置 | 职责 |
 |---|---|---|
-| 状态邮箱 | `Common/System/TopicBus/` | 任务间高频状态快照传递，编译期枚举标识，禁止跨任务裸全局共享 |
-| 离散事件 | `Common/System/EventBus/` | 低频离散通知（模式切换、故障触发、UI 重绘请求） |
-| 分组监控 | `Common/System/Daemon/` | 设备心跳超时检测，支持按子系统分组判活 |
-| 整机状态 | `Common/System/State/` | 汇总各子系统健康度与整机安全模式 |
-| 双板协议 | `Robots/<robot>/protocol/` | 同兵种底盘与云台共用唯一协议头文件，禁止双端复制粘贴 |
+| 状态邮箱 | `Common/System/TopicBus/` | 单发布者/多订阅者无锁双缓冲状态快照，主题枚举由各兵种自定 |
+| 分组监控 | `Common/System/Daemon/` | 基于注入毫秒时钟的心跳监控、子系统分组在线判定与掉线回调 |
+| 离散事件 | `Common/System/EventBus/` | 低频一对多同步离散通知，事件枚举由各兵种自定 |
+| 位流编解码 | `Common/Utils/bitstream.h` | 64 位与任意字节位流打包解包及编译期位宽检查 |
+| 双板协议与整机状态 | `Robots/<robot>/` | 双板帧定义放 `protocol/` 单一真相源，整机安全分级与状态机按兵种定制 |
 
 ## 构建与测试门禁
 

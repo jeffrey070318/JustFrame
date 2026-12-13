@@ -14,8 +14,8 @@ JustFrame/
 │   ├── Bsp/                    # 平台无关 BSP 唯一接口契约头（纯 C，零 HAL 依赖）
 │   ├── Controller/             # 通用控制律（PID / LQR / MPC / SMC / LESO / 功率）
 │   ├── Device/                 # 外设纯驱动与协议解析（不含硬件接线实例）
-│   ├── System/                 # TopicBus / EventBus / Daemon / DualBoard / State
-│   └── Utils/                  # 工具库与芯片中立头 jf_hal.h
+│   ├── System/                 # TopicBus / Daemon / EventBus（跨兵种运行时）
+│   └── Utils/                  # 工具库（jf_hal.h、bitstream.h）
 ├── Boards/                     # 按标准主控板 PCB 隔离的 CubeMX 骨架与 BSP
 │   └── DM_MC02_H723/           # 达妙 H723 标准板底座
 ├── Robots/                     # 按兵种聚合（同车单/双板节点与共享双板协议）

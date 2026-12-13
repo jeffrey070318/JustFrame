@@ -6,13 +6,13 @@
 
 ```text
 Robots/<robot>/
-├── protocol/             # 同车双板通信帧定义（底盘与云台共同包含的单一真相源）
+├── protocol/             # 同车双板通信帧定义（基于 Common/Utils/bitstream.h，底盘与云台共享）
 ├── data/                 # 离线生成的模型参数与查表头文件（与逻辑源码分离）
 ├── chassis/              # 底盘节点
 │   ├── node.cmake        # 声明本节点绑定的目标板卡 JF_TARGET_BOARD
 │   ├── CMakeLists.txt    # 显式源码清单，链接 jf_common 与 JF_FIRMWARE_TARGET
 │   ├── board_map.c       # 集中式静态 const 硬件接线总表（CAN/UART/超时）
-│   └── Task/             # 按业务域拆分的任务与状态机
+│   └── Task/             # 按业务域拆分的任务与整机状态机
 └── gimbal/               # 云台节点（结构同 chassis，可绑定不同板卡）
 ```
 
