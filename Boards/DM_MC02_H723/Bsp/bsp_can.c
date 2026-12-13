@@ -1,27 +1,27 @@
 /**
- * @file jf_bsp_can.c
+ * @file bsp_can.c
  * @brief DM_MC02_H723 FDCAN 驱动实现：逻辑总线映射、模式覆写、软件路由、Bus-Off 节流自恢复与总线诊断。
  */
 
-#include "jf_bsp_can.h"
-#include "jf_bsp_dwt.h"
+#include "bsp_can.h"
+#include "bsp_dwt.h"
 #include <stddef.h>
 #include <string.h>
 #include "fdcan.h"
 
-#define JF_CAN_MAX_DEVS                32u
-#define JF_CAN_BUS_OFF_RECOVERY_MS     100u
+#define BSP_CAN_MAX_DEVS            32u
+#define BSP_CAN_BUS_OFF_RECOVERY_MS 100u
 
-struct jf_can_dev
+struct bsp_can_dev
 {
-    jf_can_bus_t bus;
+    bsp_can_bus_t bus;
     FDCAN_HandleTypeDef *handle;
     uint32_t tx_id;
     uint32_t rx_id;
     uint32_t rx_mask;
     bool is_ext;
     bool is_fd;
-    jf_can_rx_cb_t rx_cb;
+    bsp_can_rx_cb_t rx_cb;
     void *ctx;
 };
 
@@ -33,21 +33,21 @@ typedef struct
     uint32_t last_recovery_ms;
     bool started;
     bool recovered_once;
-    jf_can_bus_diag_t diag;
+    bsp_can_bus_diag_t diag;
 } can_bus_state_t;
 
-static can_bus_state_t s_buses[JF_CAN_BUS_MAX] = {
-    [JF_CAN_BUS_1] = {.handle = &hfdcan1},
-    [JF_CAN_BUS_2] = {.handle = &hfdcan2},
-    [JF_CAN_BUS_3] = {.handle = &hfdcan3},
+static can_bus_state_t s_buses[BSP_CAN_BUS_MAX] = {
+    [BSP_CAN_BUS_1] = {.handle = &hfdcan1},
+    [BSP_CAN_BUS_2] = {.handle = &hfdcan2},
+    [BSP_CAN_BUS_3] = {.handle = &hfdcan3},
 };
 
-static struct jf_can_dev s_dev_pool[JF_CAN_MAX_DEVS];
+static struct bsp_can_dev s_dev_pool[BSP_CAN_MAX_DEVS];
 static uint8_t s_dev_count;
 
 static int can_bus_from_handle(const FDCAN_HandleTypeDef *handle)
 {
-    for (int i = 0; i < (int)JF_CAN_BUS_MAX; ++i)
+    for (int i = 0; i < (int)BSP_CAN_BUS_MAX; ++i)
     {
         if (s_buses[i].handle == handle)
             return i;
@@ -142,7 +142,8 @@ static void can_handle_bus_off(FDCAN_HandleTypeDef *hfdcan)
     bus->diag.bus_off_count++;
 
     const uint32_t now = HAL_GetTick();
-    if (bus->recovered_once && (uint32_t)(now - bus->last_recovery_ms) < JF_CAN_BUS_OFF_RECOVERY_MS)
+    if (bus->recovered_once &&
+        (uint32_t)(now - bus->last_recovery_ms) < BSP_CAN_BUS_OFF_RECOVERY_MS)
         return;
 
     bus->last_recovery_ms = now;
@@ -156,40 +157,40 @@ static void can_handle_bus_off(FDCAN_HandleTypeDef *hfdcan)
     }
 }
 
-jf_status_t jf_can_bus_init(jf_can_bus_t bus_id, jf_can_mode_t mode)
+bsp_status_t bsp_can_bus_init(bsp_can_bus_t bus_id, bsp_can_mode_t mode)
 {
-    if (bus_id >= JF_CAN_BUS_MAX)
-        return JF_ERR_INVALID_ARG;
+    if (bus_id >= BSP_CAN_BUS_MAX)
+        return BSP_ERR_INVALID_ARG;
 
     can_bus_state_t *bus = &s_buses[bus_id];
     FDCAN_HandleTypeDef *hfdcan = bus->handle;
     if (hfdcan == NULL)
-        return JF_ERR_UNSUPPORTED;
+        return BSP_ERR_UNSUPPORTED;
 
     uint32_t fifo = FDCAN_RX_FIFO0;
     if (!can_select_fifo(hfdcan, &fifo))
-        return JF_ERR_UNSUPPORTED;
+        return BSP_ERR_UNSUPPORTED;
 
     if (bus->started)
         (void)HAL_FDCAN_Stop(hfdcan);
 
-    if (mode != JF_CAN_MODE_KEEP)
+    if (mode != BSP_CAN_MODE_KEEP)
     {
         if (HAL_FDCAN_DeInit(hfdcan) != HAL_OK)
-            return JF_ERR_IO;
+            return BSP_ERR_IO;
 
         hfdcan->Init.FrameFormat =
-            (mode == JF_CAN_MODE_FD_5M) ? FDCAN_FRAME_FD_BRS : FDCAN_FRAME_CLASSIC;
+            (mode == BSP_CAN_MODE_FD_5M) ? FDCAN_FRAME_FD_BRS : FDCAN_FRAME_CLASSIC;
         if (HAL_FDCAN_Init(hfdcan) != HAL_OK)
-            return JF_ERR_IO;
+            return BSP_ERR_IO;
 
-        if (mode == JF_CAN_MODE_FD_5M)
+        if (mode == BSP_CAN_MODE_FD_5M)
         {
             const uint32_t tdco = hfdcan->Init.DataPrescaler * hfdcan->Init.DataTimeSeg1;
             if (tdco > 0x7Fu ||
                 HAL_FDCAN_ConfigTxDelayCompensation(hfdcan, tdco, 0u) != HAL_OK ||
                 HAL_FDCAN_EnableTxDelayCompensation(hfdcan) != HAL_OK)
-                return JF_ERR_IO;
+                return BSP_ERR_IO;
         }
     }
 
@@ -207,7 +208,7 @@ jf_status_t jf_can_bus_init(jf_can_bus_t bus_id, jf_can_mode_t mode)
         std_filter.FilterID1 = 0x000u;
         std_filter.FilterID2 = 0x000u;
         if (HAL_FDCAN_ConfigFilter(hfdcan, &std_filter) != HAL_OK)
-            return JF_ERR_IO;
+            return BSP_ERR_IO;
     }
 
     if (hfdcan->Init.ExtFiltersNbr > 0u)
@@ -220,14 +221,14 @@ jf_status_t jf_can_bus_init(jf_can_bus_t bus_id, jf_can_mode_t mode)
         ext_filter.FilterID1 = 0x00000000u;
         ext_filter.FilterID2 = 0x00000000u;
         if (HAL_FDCAN_ConfigFilter(hfdcan, &ext_filter) != HAL_OK)
-            return JF_ERR_IO;
+            return BSP_ERR_IO;
     }
 
     const uint32_t global_accept =
         (fifo == FDCAN_RX_FIFO0) ? FDCAN_ACCEPT_IN_RX_FIFO0 : FDCAN_ACCEPT_IN_RX_FIFO1;
     if (HAL_FDCAN_ConfigGlobalFilter(hfdcan, global_accept, global_accept,
                                      FDCAN_REJECT_REMOTE, FDCAN_REJECT_REMOTE) != HAL_OK)
-        return JF_ERR_IO;
+        return BSP_ERR_IO;
 
     const uint32_t int_line =
         (fifo == FDCAN_RX_FIFO0) ? FDCAN_INTERRUPT_LINE0 : FDCAN_INTERRUPT_LINE1;
@@ -239,23 +240,23 @@ jf_status_t jf_can_bus_init(jf_can_bus_t bus_id, jf_can_mode_t mode)
 
     if (HAL_FDCAN_ConfigInterruptLines(hfdcan, it_mask, int_line) != HAL_OK ||
         HAL_FDCAN_Start(hfdcan) != HAL_OK)
-        return JF_ERR_IO;
+        return BSP_ERR_IO;
 
     if (HAL_FDCAN_ActivateNotification(hfdcan, it_mask, 0u) != HAL_OK)
     {
         (void)HAL_FDCAN_Stop(hfdcan);
-        return JF_ERR_IO;
+        return BSP_ERR_IO;
     }
 
     bus->rx_fifo = fifo;
     bus->it_mask = it_mask;
     bus->started = true;
-    return JF_OK;
+    return BSP_OK;
 }
 
-jf_can_dev_t *jf_can_register(const jf_can_dev_cfg_t *cfg)
+bsp_can_dev_t *bsp_can_register(const bsp_can_dev_cfg_t *cfg)
 {
-    if (cfg == NULL || cfg->bus >= JF_CAN_BUS_MAX || s_dev_count >= JF_CAN_MAX_DEVS)
+    if (cfg == NULL || cfg->bus >= BSP_CAN_BUS_MAX || s_dev_count >= BSP_CAN_MAX_DEVS)
         return NULL;
 
     const uint32_t max_id = cfg->is_ext ? 0x1FFFFFFFu : 0x7FFu;
@@ -266,13 +267,13 @@ jf_can_dev_t *jf_can_register(const jf_can_dev_cfg_t *cfg)
     if (bus->handle == NULL)
         return NULL;
 
-    if (!bus->started && jf_can_bus_init(cfg->bus, JF_CAN_MODE_KEEP) != JF_OK)
+    if (!bus->started && bsp_can_bus_init(cfg->bus, BSP_CAN_MODE_KEEP) != BSP_OK)
         return NULL;
 
     const uint32_t primask = __get_PRIMASK();
     __disable_irq();
 
-    struct jf_can_dev *dev = &s_dev_pool[s_dev_count];
+    struct bsp_can_dev *dev = &s_dev_pool[s_dev_count];
     dev->bus = cfg->bus;
     dev->handle = bus->handle;
     dev->tx_id = cfg->tx_id;
@@ -288,31 +289,31 @@ jf_can_dev_t *jf_can_register(const jf_can_dev_cfg_t *cfg)
     return dev;
 }
 
-static jf_status_t can_submit_frame(can_bus_state_t *bus, uint32_t id, bool is_ext, bool is_fd,
-                                    const uint8_t *data, uint8_t len, uint32_t timeout_us)
+static bsp_status_t can_submit_frame(can_bus_state_t *bus, uint32_t id, bool is_ext, bool is_fd,
+                                     const uint8_t *data, uint8_t len, uint32_t timeout_us)
 {
     uint32_t dlc = 0u;
     if (bus == NULL || bus->handle == NULL || (len > 0u && data == NULL) ||
         !can_bytes_to_dlc(len, is_fd, &dlc))
-        return JF_ERR_INVALID_ARG;
+        return BSP_ERR_INVALID_ARG;
 
     if (!bus->started)
-        return JF_ERR_NOT_READY;
+        return BSP_ERR_NOT_READY;
 
     if (HAL_FDCAN_GetTxFifoFreeLevel(bus->handle) == 0u)
     {
         if (timeout_us == 0u)
         {
             bus->diag.tx_drop_count++;
-            return JF_ERR_BUSY;
+            return BSP_ERR_BUSY;
         }
-        const uint64_t start_us = jf_dwt_now_us();
+        const uint64_t start_us = bsp_dwt_now_us();
         while (HAL_FDCAN_GetTxFifoFreeLevel(bus->handle) == 0u)
         {
-            if ((uint64_t)(jf_dwt_now_us() - start_us) >= (uint64_t)timeout_us)
+            if ((uint64_t)(bsp_dwt_now_us() - start_us) >= (uint64_t)timeout_us)
             {
                 bus->diag.tx_drop_count++;
-                return JF_ERR_TIMEOUT;
+                return BSP_ERR_TIMEOUT;
             }
         }
     }
@@ -332,40 +333,41 @@ static jf_status_t can_submit_frame(can_bus_state_t *bus, uint32_t id, bool is_e
     if (HAL_FDCAN_AddMessageToTxFifoQ(bus->handle, &hdr, len > 0u ? data : empty_payload) != HAL_OK)
     {
         bus->diag.tx_drop_count++;
-        return JF_ERR_BUSY;
+        return BSP_ERR_BUSY;
     }
 
-    return JF_OK;
+    return BSP_OK;
 }
 
-jf_status_t jf_can_send(jf_can_dev_t *dev, const uint8_t *data, uint8_t len, uint32_t timeout_us)
+bsp_status_t bsp_can_send(bsp_can_dev_t *dev, const uint8_t *data, uint8_t len,
+                          uint32_t timeout_us)
 {
-    if (dev == NULL || dev->bus >= JF_CAN_BUS_MAX)
-        return JF_ERR_INVALID_ARG;
+    if (dev == NULL || dev->bus >= BSP_CAN_BUS_MAX)
+        return BSP_ERR_INVALID_ARG;
 
     return can_submit_frame(&s_buses[dev->bus], dev->tx_id, dev->is_ext, dev->is_fd,
                             data, len, timeout_us);
 }
 
-jf_status_t jf_can_send_raw(jf_can_bus_t bus_id, uint32_t id, const uint8_t *data, uint8_t len)
+bsp_status_t bsp_can_send_raw(bsp_can_bus_t bus_id, uint32_t id, const uint8_t *data, uint8_t len)
 {
-    if (bus_id >= JF_CAN_BUS_MAX || id > 0x7FFu || len == 0u || len > 8u)
-        return JF_ERR_INVALID_ARG;
+    if (bus_id >= BSP_CAN_BUS_MAX || id > 0x7FFu || len == 0u || len > 8u)
+        return BSP_ERR_INVALID_ARG;
 
     return can_submit_frame(&s_buses[bus_id], id, false, false, data, len, 0u);
 }
 
-uint32_t jf_can_tx_free_level(jf_can_bus_t bus_id)
+uint32_t bsp_can_tx_free_level(bsp_can_bus_t bus_id)
 {
-    if (bus_id >= JF_CAN_BUS_MAX || s_buses[bus_id].handle == NULL)
+    if (bus_id >= BSP_CAN_BUS_MAX || s_buses[bus_id].handle == NULL)
         return 0u;
 
     return HAL_FDCAN_GetTxFifoFreeLevel(s_buses[bus_id].handle);
 }
 
-const jf_can_bus_diag_t *jf_can_get_bus_diag(jf_can_bus_t bus_id)
+const bsp_can_bus_diag_t *bsp_can_get_bus_diag(bsp_can_bus_t bus_id)
 {
-    if (bus_id >= JF_CAN_BUS_MAX)
+    if (bus_id >= BSP_CAN_BUS_MAX)
         return NULL;
     return &s_buses[bus_id].diag;
 }
@@ -390,7 +392,7 @@ static void can_dispatch_fifo(FDCAN_HandleTypeDef *hfdcan, uint32_t fifo)
         if (rx_hdr.RxFrameType != FDCAN_DATA_FRAME)
             continue;
 
-        const jf_can_frame_t frame = {
+        const bsp_can_frame_t frame = {
             .id = rx_hdr.Identifier,
             .len = can_dlc_to_bytes(rx_hdr.DataLength),
             .is_ext = (rx_hdr.IdType == FDCAN_EXTENDED_ID),
@@ -400,7 +402,7 @@ static void can_dispatch_fifo(FDCAN_HandleTypeDef *hfdcan, uint32_t fifo)
 
         for (uint8_t i = 0u; i < s_dev_count; ++i)
         {
-            const struct jf_can_dev *dev = &s_dev_pool[i];
+            const struct bsp_can_dev *dev = &s_dev_pool[i];
             if (dev->handle != hfdcan || dev->rx_cb == NULL || dev->rx_mask == 0u ||
                 dev->is_ext != frame.is_ext)
                 continue;

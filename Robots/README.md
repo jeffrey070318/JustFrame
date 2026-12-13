@@ -25,7 +25,7 @@ set(JF_FIRMWARE_NAME "jf_balance_infantry_chassis")
 
 ## 应用入口约定
 
-- 板级 `main.c` 在初始化完板载外设后调用弱钩子 `JF_AppInit()`，节点只需提供强定义 `void JF_AppInit(void)` 完成本车模块与任务初始化。
+- 板级 `main.c` 在初始化完板载外设后调用弱钩子 `jf_app_init()`，节点只需提供强定义 `void jf_app_init(void)` 完成本车模块与任务初始化。
 
 ## UI 模块分层建议
 

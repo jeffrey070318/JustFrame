@@ -64,7 +64,7 @@ void MX_FREERTOS_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-__weak void JF_AppInit(void)
+__weak void jf_app_init(void)
 {
 }
 /* USER CODE END 0 */
@@ -125,13 +125,13 @@ int main(void)
   MX_UART8_Init();
   MX_UART9_Init();
   MX_USART2_UART_Init();
-#if !defined(JF_USB_DEVICE_OWNED_BY_APP)
+#if !defined(BOARD_USB_DEVICE_OWNED_BY_APP)
   MX_USB_OTG_HS_PCD_Init();
 #endif
   MX_SPI6_Init();
   MX_USART3_UART_Init();
   /* USER CODE BEGIN 2 */
-  JF_AppInit();
+  jf_app_init();
   /* USER CODE END 2 */
 
   /* Call init function for freertos objects (in cmsis_os2.c) */

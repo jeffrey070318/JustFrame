@@ -1,16 +1,16 @@
 /**
- * @file jf_bsp_usb.c
+ * @file bsp_usb.c
  * @brief DM_MC02_H723 USB CDC 适配实现；未启用 USB CDC 栈时提供安全降级实现。
  */
 
-#include "jf_bsp_usb.h"
+#include "bsp_usb.h"
 #include <stddef.h>
 
-#if defined(JF_BOARD_ENABLE_USB_CDC) && JF_BOARD_ENABLE_USB_CDC
+#if defined(BOARD_ENABLE_USB_CDC) && BOARD_ENABLE_USB_CDC
 #include "usbd_cdc_if.h"
 
 extern USBD_HandleTypeDef hUsbDeviceHS;
-static jf_usb_cfg_t s_usb_cfg;
+static bsp_usb_cfg_t s_usb_cfg;
 
 static void usb_rx_bridge(const uint8_t *buf, uint32_t len)
 {
@@ -24,62 +24,62 @@ static void usb_tx_bridge(void)
         s_usb_cfg.tx_done_cb(s_usb_cfg.ctx);
 }
 
-jf_status_t jf_usb_init(const jf_usb_cfg_t *cfg)
+bsp_status_t bsp_usb_init(const bsp_usb_cfg_t *cfg)
 {
     if (cfg == NULL)
-        return JF_ERR_INVALID_ARG;
+        return BSP_ERR_INVALID_ARG;
     s_usb_cfg = *cfg;
     (void)usb_rx_bridge;
     (void)usb_tx_bridge;
-    return JF_OK;
+    return BSP_OK;
 }
 
-bool jf_usb_is_ready(void)
+bool bsp_usb_is_ready(void)
 {
     return (hUsbDeviceHS.dev_state == USBD_STATE_CONFIGURED) &&
            (hUsbDeviceHS.pClassData != NULL);
 }
 
-bool jf_usb_is_tx_busy(void)
+bool bsp_usb_is_tx_busy(void)
 {
-    if (!jf_usb_is_ready())
+    if (!bsp_usb_is_ready())
         return false;
     const USBD_CDC_HandleTypeDef *hcdc = (const USBD_CDC_HandleTypeDef *)hUsbDeviceHS.pClassData;
     return hcdc->TxState != 0u;
 }
 
-jf_status_t jf_usb_transmit(const uint8_t *data, uint16_t len)
+bsp_status_t bsp_usb_transmit(const uint8_t *data, uint16_t len)
 {
     if (data == NULL || len == 0u)
-        return JF_ERR_INVALID_ARG;
-    if (!jf_usb_is_ready())
-        return JF_ERR_NOT_READY;
-    return CDC_Transmit_HS((uint8_t *)data, len) == USBD_OK ? JF_OK : JF_ERR_BUSY;
+        return BSP_ERR_INVALID_ARG;
+    if (!bsp_usb_is_ready())
+        return BSP_ERR_NOT_READY;
+    return CDC_Transmit_HS((uint8_t *)data, len) == USBD_OK ? BSP_OK : BSP_ERR_BUSY;
 }
 
 #else
 
-jf_status_t jf_usb_init(const jf_usb_cfg_t *cfg)
+bsp_status_t bsp_usb_init(const bsp_usb_cfg_t *cfg)
 {
     (void)cfg;
-    return JF_ERR_UNSUPPORTED;
+    return BSP_ERR_UNSUPPORTED;
 }
 
-bool jf_usb_is_ready(void)
+bool bsp_usb_is_ready(void)
 {
     return false;
 }
 
-bool jf_usb_is_tx_busy(void)
+bool bsp_usb_is_tx_busy(void)
 {
     return false;
 }
 
-jf_status_t jf_usb_transmit(const uint8_t *data, uint16_t len)
+bsp_status_t bsp_usb_transmit(const uint8_t *data, uint16_t len)
 {
     (void)data;
     (void)len;
-    return JF_ERR_UNSUPPORTED;
+    return BSP_ERR_UNSUPPORTED;
 }
 
 #endif

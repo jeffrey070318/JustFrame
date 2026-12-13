@@ -1,9 +1,9 @@
 /**
- * @file jf_bsp_dwt.c
+ * @file bsp_dwt.c
  * @brief STM32H723 Cortex-M7 DWT 高精度计时实现，短临界区内维护 64 位无回绕周期计数。
  */
 
-#include "jf_bsp_dwt.h"
+#include "bsp_dwt.h"
 #include <stddef.h>
 #include "main.h"
 
@@ -29,7 +29,7 @@ static uint64_t dwt_read_cycles64(void)
     return cycles;
 }
 
-void jf_dwt_init(uint32_t cpu_freq_mhz)
+void bsp_dwt_init(uint32_t cpu_freq_mhz)
 {
     if (cpu_freq_mhz == 0u)
         return;
@@ -45,7 +45,7 @@ void jf_dwt_init(uint32_t cpu_freq_mhz)
     s_cyccnt_last = 0u;
 }
 
-float jf_dwt_delta_s(uint32_t *cnt_last)
+float bsp_dwt_delta_s(uint32_t *cnt_last)
 {
     if (cnt_last == NULL || s_cpu_freq_hz == 0u)
         return 0.0f;
@@ -57,7 +57,7 @@ float jf_dwt_delta_s(uint32_t *cnt_last)
     return dt;
 }
 
-double jf_dwt_delta_s64(uint32_t *cnt_last)
+double bsp_dwt_delta_s64(uint32_t *cnt_last)
 {
     if (cnt_last == NULL || s_cpu_freq_hz == 0u)
         return 0.0;
@@ -69,63 +69,63 @@ double jf_dwt_delta_s64(uint32_t *cnt_last)
     return dt;
 }
 
-uint64_t jf_dwt_now_us(void)
+uint64_t bsp_dwt_now_us(void)
 {
     if (s_cpu_freq_us == 0u)
         return 0u;
     return dwt_read_cycles64() / (uint64_t)s_cpu_freq_us;
 }
 
-double jf_dwt_now_ms(void)
+double bsp_dwt_now_ms(void)
 {
     if (s_cpu_freq_ms == 0u)
         return 0.0;
     return (double)dwt_read_cycles64() / (double)s_cpu_freq_ms;
 }
 
-double jf_dwt_now_s(void)
+double bsp_dwt_now_s(void)
 {
     if (s_cpu_freq_hz == 0u)
         return 0.0;
     return (double)dwt_read_cycles64() / (double)s_cpu_freq_hz;
 }
 
-void jf_dwt_delay_us(uint32_t us)
+void bsp_dwt_delay_us(uint32_t us)
 {
     if (s_cpu_freq_us == 0u || us == 0u)
         return;
 
-    const uint64_t start_us = jf_dwt_now_us();
-    while ((uint64_t)(jf_dwt_now_us() - start_us) < (uint64_t)us)
+    const uint64_t start_us = bsp_dwt_now_us();
+    while ((uint64_t)(bsp_dwt_now_us() - start_us) < (uint64_t)us)
     {
     }
 }
 
-void jf_dwt_timeout_start(jf_dwt_timeout_t *timeout, float duration_ms)
+void bsp_dwt_timeout_start(bsp_dwt_timeout_t *timeout, float duration_ms)
 {
     if (timeout == NULL)
         return;
 
-    timeout->start_us = jf_dwt_now_us();
+    timeout->start_us = bsp_dwt_now_us();
     timeout->duration_us = (duration_ms > 0.0f) ? (uint64_t)((double)duration_ms * 1000.0) : 0u;
 }
 
-bool jf_dwt_timeout_expired(const jf_dwt_timeout_t *timeout)
+bool bsp_dwt_timeout_expired(const bsp_dwt_timeout_t *timeout)
 {
     if (timeout == NULL)
         return true;
 
-    return (uint64_t)(jf_dwt_now_us() - timeout->start_us) >= timeout->duration_us;
+    return (uint64_t)(bsp_dwt_now_us() - timeout->start_us) >= timeout->duration_us;
 }
 
-void jf_dwt_profile_begin(jf_dwt_profiler_t *profiler)
+void bsp_dwt_profile_begin(bsp_dwt_profiler_t *profiler)
 {
     if (profiler == NULL)
         return;
     profiler->start_tick = DWT->CYCCNT;
 }
 
-void jf_dwt_profile_end(jf_dwt_profiler_t *profiler)
+void bsp_dwt_profile_end(bsp_dwt_profiler_t *profiler)
 {
     if (profiler == NULL || s_cpu_freq_us == 0u)
         return;

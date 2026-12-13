@@ -7,9 +7,21 @@
 | BSP 契约 | `Common/Bsp/` | 标准 C（`<stdint.h>` / `<stdbool.h>` / `<stddef.h>`） | 任何 MCU HAL、芯片宏、`Boards/`、`Robots/` |
 | 共享底座 | `Common/` | 标准 C、CMSIS-DSP、`Common/Bsp/` 中性接口 | `Robots/`、具体芯片外设句柄、单车宏配置 |
 | 标准板卡 | `Boards/<board>/` | `Common/Bsp/`、CubeMX 生成代码、HAL、FreeRTOS | `Robots/`、其他板卡目录 |
-| 兵种应用 | `Robots/<robot>/<node>/` | `Common/`、所绑定板卡 `jf_board_pins.h`、同兵种 `protocol/` | 其他兵种目录、其他板卡内部实现、直接操作 HAL 句柄 |
+| 兵种应用 | `Robots/<robot>/<node>/` | `Common/`、所绑定板卡 `board_pins.h`、同兵种 `protocol/` | 其他兵种目录、其他板卡内部实现、直接操作 HAL 句柄 |
 
 依赖关系为无环分层：`Common/Bsp` 作为唯一硬件接口真相源，由 `Boards` 实现、由 `Common` 与 `Robots` 消费。
+
+## 命名与大小写规范
+
+| 对象 | 风格 | 示例 |
+|---|---|---|
+| 模块目录 | PascalCase（硬件型号按实物大写） | `Common/Bsp/`、`Boards/DM_MC02_H723/Bsp/` |
+| 源码与头文件 | `snake_case` | `bsp_can.h`、`bsp_uart.c`、`board_pins.h` |
+| 函数名 | `snake_case`（以模块/层为前缀） | `bsp_can_send()`、`bsp_uart_open()`、`jf_app_init()` |
+| 类型名（struct/enum/回调） | `snake_case` + `_t` | `bsp_status_t`、`bsp_can_dev_t`、`bsp_uart_rx_cb_t` |
+| 枚举值、宏与保护宏 | `UPPER_SNAKE_CASE` | `BSP_OK`、`BSP_CAN_BUS_1`、`BOARD_PIN_LED_5V`、`BSP_CAN_H` |
+| 文件内静态变量 | `s_` + `snake_case` | `s_uart_pool`、`s_dev_count` |
+| 框架根级前缀 | 仅用于根级入口与 CMake 变量，不叠加到各层模块 | `jf_app_init()`、`jf_hal.h`、`JF_TARGET_BOARD` |
 
 ## CubeMX 与标准板卡约定
 
@@ -17,7 +29,7 @@
 - `.ioc` 只负责芯片时钟树、引脚复用、DMA 与中断通道底座；串口波特率、校验位、CAN 经典/FD 模式等工作参数由各节点上电后经 BSP 接口二次覆写。
 - FreeRTOS 任务由节点代码显式创建，不在 `.ioc` 内写死业务任务槽位。
 - 禁止修改 CubeMX 生成的链接脚本（不使用自定义链接段自动注册），禁止修改 CubeMX 工具链文件塞入框架变量；板卡元数据与工具链包装独立维护在 `Boards/<board>/board.cmake` 与 `toolchain.cmake`。
-- 所有自定义接入代码（如 `JF_AppInit()` 弱钩子调用、定时器回调）必须留在 `USER CODE` 标记内，确保重新生成代码零冲突。
+- 所有自定义接入代码（如 `jf_app_init()` 弱钩子调用、定时器回调）必须留在 `USER CODE` 标记内，确保重新生成代码零冲突。
 
 ## 通信与状态约定
 
