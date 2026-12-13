@@ -7,7 +7,7 @@
 | BSP 契约 | `Common/Bsp/` | 标准 C（`<stdint.h>` / `<stdbool.h>` / `<stddef.h>`） | 任何 MCU HAL、芯片宏、`Boards/`、`Robots/` |
 | 共享底座 | `Common/` | 标准 C、CMSIS-DSP、`Common/Bsp/` 中性接口 | `Robots/`、具体芯片外设句柄、单车宏配置 |
 | 标准板卡 | `Boards/<board>/` | `Common/Bsp/`、CubeMX 生成代码、HAL、FreeRTOS | `Robots/`、其他板卡目录 |
-| 兵种应用 | `Robots/<robot>/<node>/` | `Common/`、所绑定板卡 `board_pins.h`、同兵种 `protocol/` | 其他兵种目录、其他板卡内部实现、直接操作 HAL 句柄 |
+| 兵种应用 | `Robots/<robot>/<node>/` | `Common/`、所绑定板卡 `board_cfg.h`、同兵种 `protocol/` | 其他兵种目录、其他板卡内部实现、直接操作 HAL 句柄 |
 
 依赖关系为无环分层：`Common/Bsp` 作为唯一硬件接口真相源，由 `Boards` 实现、由 `Common` 与 `Robots` 消费。
 
@@ -16,7 +16,7 @@
 | 对象 | 风格 | 示例 |
 |---|---|---|
 | 模块目录 | PascalCase（硬件型号按实物大写） | `Common/Bsp/`、`Boards/DM_MC02_H723/Bsp/` |
-| 源码与头文件 | `snake_case` | `bsp_can.h`、`bsp_uart.c`、`board_pins.h` |
+| 源码与头文件 | `snake_case` | `bsp_can.h`、`bsp_uart.c`、`board_cfg.h` |
 | 函数名 | `snake_case`（以模块/层为前缀） | `bsp_can_send()`、`bsp_uart_open()`、`jf_app_init()` |
 | 类型名（struct/enum/回调） | `snake_case` + `_t` | `bsp_status_t`、`bsp_can_dev_t`、`bsp_uart_rx_cb_t` |
 | 枚举值、宏与保护宏 | `UPPER_SNAKE_CASE` | `BSP_OK`、`BSP_CAN_BUS_1`、`BOARD_PIN_LED_5V`、`BSP_CAN_H` |

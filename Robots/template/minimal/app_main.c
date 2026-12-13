@@ -3,7 +3,7 @@
  * @brief 最小兵种节点入口模板，演示标准板卡 BSP 与 Common/System 底座初始化顺序。
  */
 
-#include "board_pins.h"
+#include "board_cfg.h"
 #include "bsp_dwt.h"
 #include "daemon.h"
 #include "event_bus.h"

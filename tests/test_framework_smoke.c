@@ -72,7 +72,9 @@ int main(void)
         .ctx = NULL,
     };
 
-    if (can_cfg.bus != BSP_CAN_BUS_1 || uart_cfg.baudrate != 100000u ||
+    const bsp_gpio_pin_t demo_pin = BSP_PIN(C, 15);
+    if (BSP_PIN_PORT(demo_pin) != BSP_GPIO_PORT_C || BSP_PIN_NUM(demo_pin) != 15u ||
+        can_cfg.bus != BSP_CAN_BUS_1 || uart_cfg.baudrate != 100000u ||
         pwm_cfg.channel != 2u || spi_cfg.cs_pin != BSP_GPIO_PIN_NONE ||
         i2c_cfg.dev_addr_7bit != 0x29u || usb_cfg.ctx != NULL || BSP_OK != 0)
     {
