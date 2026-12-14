@@ -5,6 +5,13 @@ set(JF_COMMON_SOURCES
     System/Daemon/daemon.c
     System/EventBus/event_bus.c
     Debug/vofa.c
+    Algorithm/Mahony/mahony.c
+    Algorithm/Kalman/kalman.c
+    Algorithm/VQF/vqf.c
+    Controller/PID/pid.c
+    Controller/SMC/smc.c
+    Controller/LESO/leso.c
+    Controller/Power/power_limit.c
     Device/Motor/DJI/dji_motor.c
     Device/Motor/DM/dm_motor.c
     Device/Indicator/Buzzer/buzzer.c
@@ -21,9 +28,14 @@ set(JF_COMMON_SOURCES
 )
 
 set(JF_COMMON_INCLUDE_DIRS
-    "${CMAKE_CURRENT_SOURCE_DIR}/Algorithm"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Algorithm/Mahony"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Algorithm/Kalman"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Algorithm/VQF"
     "${CMAKE_CURRENT_SOURCE_DIR}/BSP"
-    "${CMAKE_CURRENT_SOURCE_DIR}/Controller"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Controller/PID"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Controller/SMC"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Controller/LESO"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Controller/Power"
     "${CMAKE_CURRENT_SOURCE_DIR}/Debug"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Motor/DJI"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Motor/DM"

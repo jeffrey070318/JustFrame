@@ -10,13 +10,13 @@ JustFrame/
 ├── CMakePresets.json           # 由 scripts/generate_cmake_presets.py 自动生成
 ├── cmake/                      # 公共构建辅助函数
 ├── Common/                     # 跨板、跨兵种共享底座（编译为 jf_common）
-│   ├── Algorithm/              # 滤波、观测器、运动学与基础数学
+│   ├── Algorithm/              # Mahony / VQF / Kalman（零 HAL/malloc 纯 C 滤波与姿态）
 │   ├── BSP/                    # 平台无关 BSP 唯一接口契约头（纯 C，零 HAL 依赖）
-│   ├── Controller/             # 通用控制律（PID / LQR / MPC / SMC / LESO / 功率）
+│   ├── Controller/             # PID / SMC / LESO / Power（通用控制律与多电机限功）
 │   ├── Debug/                  # 调试观测工具（VOFA 波形等，独立于实时控制链路）
 │   ├── Device/                 # 外设纯驱动与协议解析（按大类/型号分目录，不含接线实例）
 │   ├── System/                 # TopicBus / Daemon / EventBus（跨兵种运行时）
-│   └── Utils/                  # 工具库（jf_hal.h、bitstream.h）
+│   └── Utils/                  # 工具库（jf_hal.h、bitstream.h、math_utils.h）
 ├── Board/                      # 按标准主控板 PCB 隔离的 CubeMX 骨架与 BSP
 │   └── DM_MC02_H723/           # 达妙 H723 标准板底座
 ├── Robot/                      # 按兵种聚合（同车单/双板节点与共享双板协议）
