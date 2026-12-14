@@ -7,6 +7,11 @@ set(JF_COMMON_SOURCES
     Device/Motor/dji_motor.c
     Device/Motor/dm_motor.c
     Device/Indicator/buzzer.c
+    Device/Referee/dji_crc.c
+    Device/Referee/referee.c
+    Device/Remote/dbus.c
+    Device/Remote/sbus.c
+    Device/Remote/vt13.c
 )
 
 set(JF_COMMON_INCLUDE_DIRS
@@ -16,6 +21,8 @@ set(JF_COMMON_INCLUDE_DIRS
     "${CMAKE_CURRENT_SOURCE_DIR}/Device"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Motor"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Indicator"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Referee"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Remote"
     "${CMAKE_CURRENT_SOURCE_DIR}/System/TopicBus"
     "${CMAKE_CURRENT_SOURCE_DIR}/System/Daemon"
     "${CMAKE_CURRENT_SOURCE_DIR}/System/EventBus"
