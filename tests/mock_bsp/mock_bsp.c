@@ -6,6 +6,7 @@
 #include "mock_bsp.h"
 #include "bsp_dcache.h"
 #include "bsp_dwt.h"
+#include "bsp_spi.h"
 #include <math.h>
 #include <stddef.h>
 #include <string.h>
@@ -362,4 +363,53 @@ bsp_status_t bsp_pwm_set_freq_hz(bsp_pwm_dev_t *dev, float freq_hz)
 const mock_pwm_state_t *mock_bsp_pwm_state(const bsp_pwm_dev_t *dev)
 {
     return dev != NULL ? &dev->state : NULL;
+}
+
+/* SPI 桩 */
+struct bsp_spi_dev
+{
+    bsp_spi_bus_t bus;
+    bsp_spi_xfer_mode_t mode;
+};
+
+static struct bsp_spi_dev s_spi_devs[8];
+static uint8_t s_spi_count;
+
+bsp_spi_dev_t *bsp_spi_open(const bsp_spi_cfg_t *cfg)
+{
+    if (cfg == NULL || cfg->bus >= BSP_SPI_MAX || s_spi_count >= 8u)
+        return NULL;
+    struct bsp_spi_dev *dev = &s_spi_devs[s_spi_count++];
+    dev->bus = cfg->bus;
+    dev->mode = cfg->mode;
+    return dev;
+}
+
+bsp_status_t bsp_spi_set_mode(bsp_spi_dev_t *dev, bsp_spi_xfer_mode_t mode)
+{
+    if (dev == NULL)
+        return BSP_ERR_INVALID_ARG;
+    dev->mode = mode;
+    return BSP_OK;
+}
+
+bsp_status_t bsp_spi_transmit(bsp_spi_dev_t *dev, const uint8_t *tx, uint16_t len)
+{
+    return (dev != NULL && tx != NULL && len > 0u) ? BSP_OK : BSP_ERR_INVALID_ARG;
+}
+
+bsp_status_t bsp_spi_receive(bsp_spi_dev_t *dev, uint8_t *rx, uint16_t len)
+{
+    if (dev == NULL || rx == NULL || len == 0u)
+        return BSP_ERR_INVALID_ARG;
+    memset(rx, 0, len);
+    return BSP_OK;
+}
+
+bsp_status_t bsp_spi_transceive(bsp_spi_dev_t *dev, const uint8_t *tx, uint8_t *rx, uint16_t len)
+{
+    if (dev == NULL || tx == NULL || rx == NULL || len == 0u)
+        return BSP_ERR_INVALID_ARG;
+    memset(rx, 0, len);
+    return BSP_OK;
 }
