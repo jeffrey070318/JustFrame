@@ -11,7 +11,7 @@ project(JustFrame LANGUAGES C ASM)
 # 平台无关 BSP 接口契约目标（纯 C 头文件，零 HAL 依赖，板卡实现层与共享层共同依赖）
 add_library(jf_bsp_api INTERFACE)
 target_include_directories(jf_bsp_api INTERFACE
-    "${CMAKE_CURRENT_SOURCE_DIR}/Common/Bsp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Common/BSP"
 )
 
 option(JF_BUILD_HOST_TESTS "仅构建主机单元测试（跳过嵌入式固件目标）" OFF)
@@ -32,7 +32,7 @@ if(NOT DEFINED ACTIVE_ROBOT OR ACTIVE_ROBOT STREQUAL "" OR
         "或传入 -DACTIVE_ROBOT=<兵种> -DACTIVE_NODE=<节点>。")
 endif()
 
-set(JF_NODE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Robots/${ACTIVE_ROBOT}/${ACTIVE_NODE}")
+set(JF_NODE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Robot/${ACTIVE_ROBOT}/${ACTIVE_NODE}")
 set(JF_NODE_META "${JF_NODE_DIR}/node.cmake")
 if(NOT EXISTS "${JF_NODE_META}")
     message(FATAL_ERROR "找不到节点声明文件：${JF_NODE_META}")
@@ -44,7 +44,7 @@ if(NOT DEFINED JF_TARGET_BOARD OR JF_TARGET_BOARD STREQUAL "")
     message(FATAL_ERROR "${JF_NODE_META} 必须定义 JF_TARGET_BOARD")
 endif()
 
-set(JF_BOARD_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Boards/${JF_TARGET_BOARD}")
+set(JF_BOARD_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Board/${JF_TARGET_BOARD}")
 if(NOT EXISTS "${JF_BOARD_DIR}/CMakeLists.txt")
     message(FATAL_ERROR "找不到目标板卡构建文件：${JF_BOARD_DIR}/CMakeLists.txt")
 endif()

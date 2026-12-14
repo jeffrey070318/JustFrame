@@ -1,17 +1,17 @@
-# 标准板卡目录（Boards）
+# 标准板卡目录（Board）
 
-`Boards/<board>/` 按标准化主控板 PCB 划分（例如 `DM_MC02_H723`、`DJI_C_F407`），每个目录自包含一份完整 CubeMX 工程、板级 BSP 实现（`Bsp/bsp_*.c`）与可选板载资源别名头（`Bsp/board_cfg.h`）。
+`Board/<board>/` 按标准化主控板 PCB 划分（例如 `DM_MC02_H723`、`DJI_C_F407`），每个目录自包含一份完整 CubeMX 工程、板级 BSP 实现（`BSP/bsp_*.c`）与可选板载资源别名头（`BSP/board_cfg.h`）。
 
-所有板卡共同实现 [Common/Bsp/](../Common/Bsp) 中唯一的平台无关 C 接口头文件，避免多板各自维护头文件副本导致签名漂移。
+所有板卡共同实现 [Common/BSP/](../Common/BSP) 中唯一的平台无关 C 接口头文件，避免多板各自维护头文件副本导致签名漂移。
 
 ## 目录布局
 
 ```text
-Boards/<board>/
+Board/<board>/
 ├── board.cmake           # 声明 JF_BOARD_TOOLCHAIN（相对本目录的工具链路径）
 ├── toolchain.cmake       # 薄包装工具链，修正相对链接脚本路径，避免修改 CubeMX 生成文件
-├── CMakeLists.txt        # 导入 stm32cubemx，挂接板级 Bsp 实现并导出 jf_board_iface
-├── Bsp/                  # 板级外设实现（bsp_*.c）与板载资源别名 board_cfg.h
+├── CMakeLists.txt        # 导入 stm32cubemx，挂接板级 BSP 实现并导出 jf_board_iface
+├── BSP/                  # 板级外设实现（bsp_*.c）与板载资源别名 board_cfg.h
 ├── Core/                 # CubeMX 生成
 ├── Drivers/              # HAL / CMSIS
 ├── Middlewares/          # FreeRTOS / CMSIS-DSP / USB

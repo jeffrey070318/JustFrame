@@ -1,11 +1,11 @@
-# 兵种应用目录（Robots）
+# 兵种应用目录（Robot）
 
-`Robots/<robot>/` 按兵种聚合，同车的单板或异构双板节点放在同一兵种目录下，避免同车代码分散在不同板卡目录中。
+`Robot/<robot>/` 按兵种聚合，同车的单板或异构双板节点放在同一兵种目录下，避免同车代码分散在不同板卡目录中。
 
 ## 目录布局
 
 ```text
-Robots/<robot>/
+Robot/<robot>/
 ├── protocol/             # 同车双板通信帧定义（基于 Common/Utils/bitstream.h，底盘与云台共享）
 ├── data/                 # 离线生成的模型参数与查表头文件（与逻辑源码分离）
 ├── chassis/              # 底盘节点

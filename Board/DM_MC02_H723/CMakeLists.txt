@@ -4,15 +4,15 @@ add_subdirectory(cmake/stm32cubemx)
 
 # 显式维护板级 BSP 源码清单，禁止使用 GLOB_RECURSE
 set(JF_BOARD_BSP_SOURCES
-    Bsp/bsp_dcache.c
-    Bsp/bsp_dwt.c
-    Bsp/bsp_gpio.c
-    Bsp/bsp_pwm.c
-    Bsp/bsp_can.c
-    Bsp/bsp_uart.c
-    Bsp/bsp_spi.c
-    Bsp/bsp_i2c.c
-    Bsp/bsp_usb.c
+    BSP/bsp_dcache.c
+    BSP/bsp_dwt.c
+    BSP/bsp_gpio.c
+    BSP/bsp_pwm.c
+    BSP/bsp_can.c
+    BSP/bsp_uart.c
+    BSP/bsp_spi.c
+    BSP/bsp_i2c.c
+    BSP/bsp_usb.c
 )
 
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE ${JF_BOARD_BSP_SOURCES})
@@ -23,7 +23,7 @@ target_compile_definitions(jf_board_iface INTERFACE
     JF_USE_FREERTOS=1
 )
 target_include_directories(jf_board_iface INTERFACE
-    "${CMAKE_CURRENT_SOURCE_DIR}/Bsp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/BSP"
     "${CMAKE_CURRENT_SOURCE_DIR}/Drivers/CMSIS/DSP/Include"
 )
 target_link_directories(jf_board_iface INTERFACE

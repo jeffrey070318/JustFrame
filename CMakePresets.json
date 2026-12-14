@@ -18,7 +18,7 @@
         {
             "name": "template-minimal-DM_MC02_H723-Debug",
             "inherits": "base",
-            "toolchainFile": "${sourceDir}/Boards/DM_MC02_H723/toolchain.cmake",
+            "toolchainFile": "${sourceDir}/Board/DM_MC02_H723/toolchain.cmake",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug",
                 "ACTIVE_ROBOT": "template",
@@ -28,7 +28,7 @@
         {
             "name": "template-minimal-DM_MC02_H723-Release",
             "inherits": "base",
-            "toolchainFile": "${sourceDir}/Boards/DM_MC02_H723/toolchain.cmake",
+            "toolchainFile": "${sourceDir}/Board/DM_MC02_H723/toolchain.cmake",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release",
                 "ACTIVE_ROBOT": "template",

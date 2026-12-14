@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""扫描 Robots/<robot>/<node>/node.cmake 与 Boards/<board>/board.cmake 生成 CMakePresets.json。"""
+"""扫描 Robot/<robot>/<node>/node.cmake 与 Board/<board>/board.cmake 生成 CMakePresets.json。"""
 
 from __future__ import annotations
 
@@ -11,8 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PRESETS_PATH = ROOT / "CMakePresets.json"
-BOARDS_DIR = ROOT / "Boards"
-ROBOTS_DIR = ROOT / "Robots"
+BOARD_DIR = ROOT / "Board"
+ROBOT_DIR = ROOT / "Robot"
 BUILD_TYPES = ("Debug", "Release")
 
 BOARD_VAR_RE = re.compile(r'set\(\s*JF_TARGET_BOARD\s+"?([A-Za-z0-9_.-]+)"?\s*\)')
@@ -21,10 +21,10 @@ TOOLCHAIN_VAR_RE = re.compile(r'set\(\s*JF_BOARD_TOOLCHAIN\s+"?([^"\s)]+)"?\s*\)
 
 def parse_board_toolchains() -> dict[str, str]:
     boards: dict[str, str] = {}
-    if not BOARDS_DIR.is_dir():
+    if not BOARD_DIR.is_dir():
         return boards
 
-    for board_dir in sorted(p for p in BOARDS_DIR.iterdir() if p.is_dir()):
+    for board_dir in sorted(p for p in BOARD_DIR.iterdir() if p.is_dir()):
         meta = board_dir / "board.cmake"
         if not meta.is_file():
             continue
@@ -39,10 +39,10 @@ def parse_board_toolchains() -> dict[str, str]:
 
 def discover_nodes(board_toolchains: dict[str, str]) -> list[tuple[str, str, str, str]]:
     nodes: list[tuple[str, str, str, str]] = []
-    if not ROBOTS_DIR.is_dir():
+    if not ROBOT_DIR.is_dir():
         return nodes
 
-    for robot_dir in sorted(p for p in ROBOTS_DIR.iterdir() if p.is_dir()):
+    for robot_dir in sorted(p for p in ROBOT_DIR.iterdir() if p.is_dir()):
         for node_dir in sorted(p for p in robot_dir.iterdir() if p.is_dir()):
             meta = node_dir / "node.cmake"
             if not meta.is_file():
@@ -55,7 +55,7 @@ def discover_nodes(board_toolchains: dict[str, str]) -> list[tuple[str, str, str
             if board not in board_toolchains:
                 raise ValueError(
                     f"{meta.relative_to(ROOT)} 绑定了未知板卡 '{board}'，"
-                    f"请先创建 Boards/{board}/board.cmake"
+                    f"请先创建 Board/{board}/board.cmake"
                 )
             nodes.append((robot_dir.name, node_dir.name, board, board_toolchains[board]))
 
@@ -97,7 +97,7 @@ def make_presets(nodes: list[tuple[str, str, str, str]]) -> dict:
                 {
                     "name": name,
                     "inherits": "base",
-                    "toolchainFile": f"${{sourceDir}}/Boards/{board}/{toolchain}",
+                    "toolchainFile": f"${{sourceDir}}/Board/{board}/{toolchain}",
                     "cacheVariables": {
                         "CMAKE_BUILD_TYPE": build_type,
                         "ACTIVE_ROBOT": robot,

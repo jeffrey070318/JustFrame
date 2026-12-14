@@ -5,38 +5,38 @@ set(JF_COMMON_SOURCES
     System/Daemon/daemon.c
     System/EventBus/event_bus.c
     Debug/vofa.c
-    Device/Motor/Dji/dji_motor.c
-    Device/Motor/Dm/dm_motor.c
+    Device/Motor/DJI/dji_motor.c
+    Device/Motor/DM/dm_motor.c
     Device/Indicator/Buzzer/buzzer.c
-    Device/Indicator/Ws2812/ws2812.c
+    Device/Indicator/WS2812/ws2812.c
     Device/Referee/dji_crc.c
     Device/Referee/referee.c
-    Device/Remote/Dbus/dbus.c
-    Device/Remote/Sbus/sbus.c
-    Device/Remote/Vt13/vt13.c
+    Device/Remote/DBUS/dbus.c
+    Device/Remote/SBUS/sbus.c
+    Device/Remote/VT13/vt13.c
     Device/Power/Supercap/supercap.c
-    Device/Imu/Hipnuc/hipnuc.c
-    Device/Imu/Lpms/lpms.c
-    Device/Imu/Bmi088/bmi088.c
+    Device/IMU/Hipnuc/hipnuc.c
+    Device/IMU/LPMS/lpms.c
+    Device/IMU/BMI088/bmi088.c
 )
 
 set(JF_COMMON_INCLUDE_DIRS
     "${CMAKE_CURRENT_SOURCE_DIR}/Algorithm"
-    "${CMAKE_CURRENT_SOURCE_DIR}/Bsp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/BSP"
     "${CMAKE_CURRENT_SOURCE_DIR}/Controller"
     "${CMAKE_CURRENT_SOURCE_DIR}/Debug"
-    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Motor/Dji"
-    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Motor/Dm"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Motor/DJI"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Motor/DM"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Indicator/Buzzer"
-    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Indicator/Ws2812"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Indicator/WS2812"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Referee"
-    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Remote/Dbus"
-    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Remote/Sbus"
-    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Remote/Vt13"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Remote/DBUS"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Remote/SBUS"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Remote/VT13"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Power/Supercap"
-    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Imu/Hipnuc"
-    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Imu/Lpms"
-    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Imu/Bmi088"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/IMU/Hipnuc"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/IMU/LPMS"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/IMU/BMI088"
     "${CMAKE_CURRENT_SOURCE_DIR}/System/TopicBus"
     "${CMAKE_CURRENT_SOURCE_DIR}/System/Daemon"
     "${CMAKE_CURRENT_SOURCE_DIR}/System/EventBus"
