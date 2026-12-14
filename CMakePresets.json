@@ -16,6 +16,26 @@
             }
         },
         {
+            "name": "template-bench-DM_MC02_H723-Debug",
+            "inherits": "base",
+            "toolchainFile": "${sourceDir}/Board/DM_MC02_H723/toolchain.cmake",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "ACTIVE_ROBOT": "template",
+                "ACTIVE_NODE": "bench"
+            }
+        },
+        {
+            "name": "template-bench-DM_MC02_H723-Release",
+            "inherits": "base",
+            "toolchainFile": "${sourceDir}/Board/DM_MC02_H723/toolchain.cmake",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "ACTIVE_ROBOT": "template",
+                "ACTIVE_NODE": "bench"
+            }
+        },
+        {
             "name": "template-minimal-DM_MC02_H723-Debug",
             "inherits": "base",
             "toolchainFile": "${sourceDir}/Board/DM_MC02_H723/toolchain.cmake",
@@ -40,6 +60,14 @@
         {
             "name": "host-tests",
             "configurePreset": "host-tests"
+        },
+        {
+            "name": "template-bench-DM_MC02_H723-Debug",
+            "configurePreset": "template-bench-DM_MC02_H723-Debug"
+        },
+        {
+            "name": "template-bench-DM_MC02_H723-Release",
+            "configurePreset": "template-bench-DM_MC02_H723-Release"
         },
         {
             "name": "template-minimal-DM_MC02_H723-Debug",
