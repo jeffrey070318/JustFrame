@@ -8,8 +8,11 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include "bsp_adc.h"
 #include "bsp_can.h"
+#include "bsp_gpio.h"
 #include "bsp_pwm.h"
+#include "bsp_tim.h"
 #include "bsp_uart.h"
 
 #define MOCK_CAN_TX_LOG_CAP 64u
@@ -55,5 +58,12 @@ void mock_bsp_uart_inject(bsp_uart_port_t port, const uint8_t *data, uint16_t le
 
 /* PWM 状态观测。 */
 const mock_pwm_state_t *mock_bsp_pwm_state(const bsp_pwm_dev_t *dev);
+
+/* GPIO 电平注入与观测。 */
+void mock_bsp_gpio_set_level(bsp_gpio_pin_t pin, bool high);
+bool mock_bsp_gpio_get_level(bsp_gpio_pin_t pin);
+
+/* ADC 通道原始值注入。 */
+void mock_bsp_adc_set_value(bsp_adc_unit_t unit, uint8_t channel, uint16_t raw_value);
 
 #endif

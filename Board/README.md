@@ -38,6 +38,8 @@ set(JF_BOARD_TOOLCHAIN "toolchain.cmake")
 | `bsp_gpio.h` | 通用 `BSP_PIN(port, num)` 读写翻转与 EXTI 回调 | 芯片端口自动解码，新增引脚零维护 |
 | `bsp_spi.h` | 逻辑总线、片选管理、阻塞/IT/DMA 收发与全双工 | 自动处理 DMA D-Cache |
 | `bsp_i2c.h` | 逻辑总线、7 位地址自动换算、收发与 8/16 位寄存器访问 | 自动处理 DMA D-Cache |
+| `bsp_adc.h` | 轮询式单通道采样与自校准 | 支持切通道丢弃首采与均值滤波 |
+| `bsp_tim.h` | 定时器周期中断与带 `ctx` 回调 | 支持运行期重设频率 |
 | `bsp_usb.h` | USB CDC 回调、就绪/忙查询与异步发包 | 屏蔽全速/高速设备栈差异 |
 
 ## 接入原则

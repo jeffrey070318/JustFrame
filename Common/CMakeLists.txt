@@ -14,8 +14,12 @@ set(JF_COMMON_SOURCES
     Controller/Power/power_limit.c
     Device/Motor/DJI/dji_motor.c
     Device/Motor/DM/dm_motor.c
+    Device/Motor/Stepper28BYJ48/stepper_28byj48.c
     Device/Indicator/Buzzer/buzzer.c
+    Device/Indicator/LED/led.c
     Device/Indicator/WS2812/ws2812.c
+    Device/Input/Key/key.c
+    Device/Sensor/Grayscale/grayscale.c
     Device/Referee/dji_crc.c
     Device/Referee/referee.c
     Device/Remote/DBUS/dbus.c
@@ -39,8 +43,12 @@ set(JF_COMMON_INCLUDE_DIRS
     "${CMAKE_CURRENT_SOURCE_DIR}/Debug"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Motor/DJI"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Motor/DM"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Motor/Stepper28BYJ48"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Indicator/Buzzer"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Indicator/LED"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Indicator/WS2812"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Input/Key"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Sensor/Grayscale"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Referee"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Remote/DBUS"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Remote/SBUS"

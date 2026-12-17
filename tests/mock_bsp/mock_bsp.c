@@ -56,6 +56,16 @@ static uint8_t s_uart_dev_count;
 static struct bsp_pwm_dev s_pwm_devs[MOCK_PWM_DEV_CAP];
 static uint8_t s_pwm_dev_count;
 
+static bool s_gpio_levels[BSP_GPIO_PORT_MAX][16];
+static uint16_t s_adc_values[BSP_ADC_MAX][20];
+struct bsp_adc_dev
+{
+    bsp_adc_unit_t unit;
+    uint8_t channel;
+};
+static struct bsp_adc_dev s_adc_devs[8];
+static uint8_t s_adc_count;
+
 void mock_bsp_reset(void)
 {
     s_now_us = 0u;
@@ -73,6 +83,11 @@ void mock_bsp_reset(void)
 
     memset(s_pwm_devs, 0, sizeof(s_pwm_devs));
     s_pwm_dev_count = 0u;
+
+    memset(s_gpio_levels, 0, sizeof(s_gpio_levels));
+    memset(s_adc_values, 0, sizeof(s_adc_values));
+    memset(s_adc_devs, 0, sizeof(s_adc_devs));
+    s_adc_count = 0u;
 }
 
 void mock_bsp_dwt_set_us(uint64_t now_us)
@@ -412,4 +427,98 @@ bsp_status_t bsp_spi_transceive(bsp_spi_dev_t *dev, const uint8_t *tx, uint8_t *
         return BSP_ERR_INVALID_ARG;
     memset(rx, 0, len);
     return BSP_OK;
+}
+
+/* GPIO 桩 */
+static bool mock_gpio_valid(bsp_gpio_pin_t pin)
+{
+    return pin != BSP_GPIO_PIN_NONE &&
+           BSP_PIN_PORT(pin) < BSP_GPIO_PORT_MAX &&
+           BSP_PIN_NUM(pin) < 16u;
+}
+
+bsp_status_t bsp_gpio_write(bsp_gpio_pin_t pin, bool high)
+{
+    if (!mock_gpio_valid(pin))
+        return BSP_ERR_INVALID_ARG;
+    s_gpio_levels[BSP_PIN_PORT(pin)][BSP_PIN_NUM(pin)] = high;
+    return BSP_OK;
+}
+
+bsp_status_t bsp_gpio_toggle(bsp_gpio_pin_t pin)
+{
+    if (!mock_gpio_valid(pin))
+        return BSP_ERR_INVALID_ARG;
+    bool *lvl = &s_gpio_levels[BSP_PIN_PORT(pin)][BSP_PIN_NUM(pin)];
+    *lvl = !(*lvl);
+    return BSP_OK;
+}
+
+bool bsp_gpio_read(bsp_gpio_pin_t pin)
+{
+    if (!mock_gpio_valid(pin))
+        return false;
+    return s_gpio_levels[BSP_PIN_PORT(pin)][BSP_PIN_NUM(pin)];
+}
+
+bsp_status_t bsp_gpio_register_exti(bsp_gpio_pin_t pin, bsp_gpio_exti_cb_t cb, void *ctx)
+{
+    (void)cb;
+    (void)ctx;
+    return mock_gpio_valid(pin) ? BSP_OK : BSP_ERR_INVALID_ARG;
+}
+
+void mock_bsp_gpio_set_level(bsp_gpio_pin_t pin, bool high)
+{
+    if (mock_gpio_valid(pin))
+        s_gpio_levels[BSP_PIN_PORT(pin)][BSP_PIN_NUM(pin)] = high;
+}
+
+bool mock_bsp_gpio_get_level(bsp_gpio_pin_t pin)
+{
+    return bsp_gpio_read(pin);
+}
+
+/* ADC 桩 */
+bsp_adc_dev_t *bsp_adc_open(const bsp_adc_cfg_t *cfg)
+{
+    if (cfg == NULL || cfg->unit == 0u || cfg->unit >= BSP_ADC_MAX ||
+        cfg->channel >= 20u || s_adc_count >= 8u)
+        return NULL;
+    struct bsp_adc_dev *dev = &s_adc_devs[s_adc_count++];
+    dev->unit = cfg->unit;
+    dev->channel = cfg->channel;
+    return dev;
+}
+
+bsp_status_t bsp_adc_calibrate(bsp_adc_unit_t unit)
+{
+    return (unit > 0u && unit < BSP_ADC_MAX) ? BSP_OK : BSP_ERR_INVALID_ARG;
+}
+
+bsp_status_t bsp_adc_read(bsp_adc_dev_t *dev, uint16_t *value_out)
+{
+    if (dev == NULL || value_out == NULL)
+        return BSP_ERR_INVALID_ARG;
+    *value_out = s_adc_values[dev->unit][dev->channel];
+    return BSP_OK;
+}
+
+void mock_bsp_adc_set_value(bsp_adc_unit_t unit, uint8_t channel, uint16_t raw_value)
+{
+    if (unit > 0u && unit < BSP_ADC_MAX && channel < 20u)
+        s_adc_values[unit][channel] = raw_value;
+}
+
+/* TIM 桩 */
+bsp_status_t bsp_tim_start_it(uint8_t timer_id, uint32_t freq_hz, bsp_tim_cb_t cb, void *ctx)
+{
+    (void)freq_hz;
+    (void)ctx;
+    return (timer_id > 0u && cb != NULL) ? BSP_OK : BSP_ERR_INVALID_ARG;
+}
+
+bsp_status_t bsp_tim_stop_it(uint8_t timer_id)
+{
+    return (timer_id > 0u) ? BSP_OK : BSP_ERR_INVALID_ARG;
 }
