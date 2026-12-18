@@ -10,7 +10,7 @@
 /* 主机单元测试不引入任何 MCU HAL，由测试桩提供所需类型与接口。 */
 #elif defined(STM32H723xx)
 #include "stm32h7xx_hal.h"
-#elif defined(STM32F407xx)
+#elif defined(STM32F407xx) || defined(STM32F427xx)
 #include "stm32f4xx_hal.h"
 #elif defined(STM32F103xB) || defined(STM32F103xE)
 #include "stm32f1xx_hal.h"
