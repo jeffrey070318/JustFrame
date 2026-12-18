@@ -56,6 +56,26 @@
             }
         },
         {
+            "name": "template-f407_minimal-DJI_C_F407-Debug",
+            "inherits": "base",
+            "toolchainFile": "${sourceDir}/Board/DJI_C_F407/toolchain.cmake",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "ACTIVE_ROBOT": "template",
+                "ACTIVE_NODE": "f407_minimal"
+            }
+        },
+        {
+            "name": "template-f407_minimal-DJI_C_F407-Release",
+            "inherits": "base",
+            "toolchainFile": "${sourceDir}/Board/DJI_C_F407/toolchain.cmake",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "ACTIVE_ROBOT": "template",
+                "ACTIVE_NODE": "f407_minimal"
+            }
+        },
+        {
             "name": "template-minimal-DM_MC02_H723-Debug",
             "inherits": "base",
             "toolchainFile": "${sourceDir}/Board/DM_MC02_H723/toolchain.cmake",
@@ -96,6 +116,14 @@
         {
             "name": "template-f103_minimal-STM32F103C8T6-Release",
             "configurePreset": "template-f103_minimal-STM32F103C8T6-Release"
+        },
+        {
+            "name": "template-f407_minimal-DJI_C_F407-Debug",
+            "configurePreset": "template-f407_minimal-DJI_C_F407-Debug"
+        },
+        {
+            "name": "template-f407_minimal-DJI_C_F407-Release",
+            "configurePreset": "template-f407_minimal-DJI_C_F407-Release"
         },
         {
             "name": "template-minimal-DM_MC02_H723-Debug",

@@ -19,6 +19,7 @@ JustFrame/
 │   └── Utils/                  # 工具库（jf_hal.h、bitstream.h、math_utils.h）
 ├── Board/                      # 按标准主控板 PCB 隔离的 CubeMX 骨架与 BSP
 │   ├── DM_MC02_H723/           # 达妙 H723 标准板底座（Cortex-M7）
+│   ├── DJI_C_F407/             # 大疆 C 板底座（Cortex-M4F，bxCAN）
 │   └── STM32F103C8T6/          # F103 最小系统板底座（Cortex-M3）
 ├── Robot/                      # 按兵种聚合（同车单/双板节点与共享双板协议）
 ├── tests/                      # 独立主机单元测试（不依赖 MCU 工具链）
