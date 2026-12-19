@@ -1,12 +1,14 @@
 # 构建产物与本地预设
 build/
+
 CMakeUserPresets.json
 
 # IDE 与编辑器本地状态
 .vscode/
 .idea/
+.settings/
 .cache/
-.clangd/
+.clangd
 *.user
 *.jdebug.user
 
@@ -21,3 +23,8 @@ CMakeUserPresets.json
 __pycache__/
 *.pyc
 tmp/
+
+docs/
+scripts/
+tests/
+/小巧思.md

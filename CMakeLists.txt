@@ -8,6 +8,8 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 project(JustFrame LANGUAGES C ASM)
 
+include(cmake/jf_build.cmake)
+
 # 平台无关 BSP 接口契约目标（纯 C 头文件，零 HAL 依赖，板卡实现层与共享层共同依赖）
 add_library(jf_bsp_api INTERFACE)
 target_include_directories(jf_bsp_api INTERFACE
@@ -17,12 +19,11 @@ target_include_directories(jf_bsp_api INTERFACE
 option(JF_BUILD_HOST_TESTS "仅构建主机单元测试（跳过嵌入式固件目标）" OFF)
 
 if(JF_BUILD_HOST_TESTS)
+    jf_sync_clangd_config()
     enable_testing()
     add_subdirectory(tests)
     return()
 endif()
-
-include(cmake/jf_build.cmake)
 
 # 通过 ACTIVE_ROBOT 与 ACTIVE_NODE 选择目标兵种节点（如 template / minimal）
 if(NOT DEFINED ACTIVE_ROBOT OR ACTIVE_ROBOT STREQUAL "" OR
@@ -48,6 +49,8 @@ set(JF_BOARD_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Board/${JF_TARGET_BOARD}")
 if(NOT EXISTS "${JF_BOARD_DIR}/CMakeLists.txt")
     message(FATAL_ERROR "找不到目标板卡构建文件：${JF_BOARD_DIR}/CMakeLists.txt")
 endif()
+
+jf_sync_clangd_config()
 
 if(NOT DEFINED JF_FIRMWARE_NAME OR JF_FIRMWARE_NAME STREQUAL "")
     set(JF_FIRMWARE_NAME "jf_${ACTIVE_ROBOT}_${ACTIVE_NODE}")

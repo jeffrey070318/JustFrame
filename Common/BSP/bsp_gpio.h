@@ -26,7 +26,7 @@ typedef enum
     BSP_GPIO_PORT_MAX
 } bsp_gpio_port_t;
 
-/* 高字节存端口索引（0=A..10=K），低字节存引脚号（0~15）。 */
+/* 高字节存端口索引（0=A..10=K），低字节存引脚号（STM32 为 0~15，MSPM0 等 32 位端口芯片为 0~31）。 */
 typedef uint16_t bsp_gpio_pin_t;
 
 #define BSP_PIN_MAKE(port_enum, num) ((bsp_gpio_pin_t)((((uint16_t)(port_enum)) << 8) | ((uint16_t)(num) & 0xFFu)))

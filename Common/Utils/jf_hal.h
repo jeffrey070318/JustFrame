@@ -14,6 +14,8 @@
 #include "stm32f4xx_hal.h"
 #elif defined(STM32F103xB) || defined(STM32F103xE)
 #include "stm32f1xx_hal.h"
+#elif defined(__MSPM0G3507__)
+#include "ti_msp_dl_config.h"
 #else
 #error "未识别目标平台：请在板卡构建中定义具体 MCU 宏，或开启 JF_HOST_TEST"
 #endif

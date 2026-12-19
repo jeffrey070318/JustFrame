@@ -1,0 +1,104 @@
+/* 由 tools/board_gen.py 根据 board.json 自动生成，请勿手工修改。 */
+#ifndef ti_msp_dl_config_h
+#define ti_msp_dl_config_h
+
+#define CONFIG_MSPM0G350X
+#define CONFIG_MSPM0G3507
+
+#define SYSCONFIG_WEAK __attribute__((weak))
+
+#include <ti/devices/msp/msp.h>
+#include <ti/driverlib/driverlib.h>
+#include <ti/driverlib/m0p/dl_core.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define POWER_STARTUP_DELAY (16)
+#define CPUCLK_FREQ         80000000
+#define FLOAT_TO_INT_SCALE  (1000U)
+#define FCC_EXPECTED_RATIO  2500
+#define FCC_UPPER_BOUND     (FCC_EXPECTED_RATIO * (1 + 0.003))
+#define FCC_LOWER_BOUND     (FCC_EXPECTED_RATIO * (1 - 0.003))
+
+#define MOTOR_PWM_INST          TIMA0
+#define MOTOR_PWM_INST_CLK_FREQ 80000000
+#define GPIO_MOTOR_PWM_C0_PORT       GPIOA
+#define GPIO_MOTOR_PWM_C0_PIN        DL_GPIO_PIN_0
+#define GPIO_MOTOR_PWM_C0_IDX        DL_TIMER_CC_0_INDEX
+#define GPIO_MOTOR_PWM_C1_PORT       GPIOA
+#define GPIO_MOTOR_PWM_C1_PIN        DL_GPIO_PIN_1
+#define GPIO_MOTOR_PWM_C1_IDX        DL_TIMER_CC_1_INDEX
+#define SERVO_PWM_1_INST          TIMG6
+#define SERVO_PWM_1_INST_CLK_FREQ 3200000
+#define GPIO_SERVO_PWM_1_C0_PORT  GPIOA
+#define GPIO_SERVO_PWM_1_C0_PIN   DL_GPIO_PIN_29
+#define GPIO_SERVO_PWM_1_C0_IDX   DL_TIMER_CC_0_INDEX
+#define SERVO_PWM_2_INST          TIMG7
+#define SERVO_PWM_2_INST_CLK_FREQ 3200000
+#define GPIO_SERVO_PWM_2_C0_PORT  GPIOA
+#define GPIO_SERVO_PWM_2_C0_PIN   DL_GPIO_PIN_26
+#define GPIO_SERVO_PWM_2_C0_IDX   DL_TIMER_CC_0_INDEX
+#define OLED_I2C_INST         I2C0
+#define OLED_I2C_BUS_SPEED_HZ 100000
+#define MPU_I2C_INST         I2C1
+#define MPU_I2C_BUS_SPEED_HZ 400000
+#define UART1_INST             UART0
+#define UART1_INST_IRQHandler  UART0_IRQHandler
+#define UART1_INST_INT_IRQN    UART0_INT_IRQn
+#define DMA_CH0_CHAN_ID       (0U)
+#define DMA_CH1_CHAN_ID       (1U)
+#define UART2_INST             UART1
+#define UART2_INST_IRQHandler  UART1_IRQHandler
+#define UART2_INST_INT_IRQN    UART1_INT_IRQn
+#define DMA_CH2_CHAN_ID       (2U)
+#define DMA_CH3_CHAN_ID       (3U)
+#define UART3_INST             UART2
+#define UART3_INST_IRQHandler  UART2_IRQHandler
+#define UART3_INST_INT_IRQN    UART2_INT_IRQn
+#define DMA_CH4_CHAN_ID       (4U)
+#define DMA_CH5_CHAN_ID       (5U)
+#define LED_GPIO_PORT (GPIOB)
+#define LED_GPIO_BOARD_LED_PIN (DL_GPIO_PIN_22)
+#define LED_GPIO_LED3_PIN (DL_GPIO_PIN_25)
+#define LED_GPIO_LED4_PIN (DL_GPIO_PIN_26)
+#define BUZZER_GPIO_PORT (GPIOB)
+#define BUZZER_GPIO_BUZZER_PIN (DL_GPIO_PIN_13)
+#define KEY_GPIO_KEY1_PORT (GPIOB)
+#define KEY_GPIO_KEY1_PIN (DL_GPIO_PIN_16)
+#define KEY_GPIO_KEY2_PORT (GPIOA)
+#define KEY_GPIO_KEY2_PIN (DL_GPIO_PIN_14)
+#define KEY_GPIO_KEY3_PORT (GPIOA)
+#define KEY_GPIO_KEY3_PIN (DL_GPIO_PIN_15)
+#define BOARD_GPIO_BOARD_KEY_PORT (GPIOB)
+#define BOARD_GPIO_BOARD_KEY_PIN (DL_GPIO_PIN_21)
+#define MOTOR_GPIO_AIN1_PORT (GPIOA)
+#define MOTOR_GPIO_AIN1_PIN (DL_GPIO_PIN_17)
+#define MOTOR_GPIO_AIN2_PORT (GPIOA)
+#define MOTOR_GPIO_AIN2_PIN (DL_GPIO_PIN_16)
+#define MOTOR_GPIO_BIN1_PORT (GPIOB)
+#define MOTOR_GPIO_BIN1_PIN (DL_GPIO_PIN_4)
+#define MOTOR_GPIO_BIN2_PORT (GPIOB)
+#define MOTOR_GPIO_BIN2_PIN (DL_GPIO_PIN_1)
+#define ENCODER_GPIO_ENC_L_A_PORT (GPIOA)
+#define ENCODER_GPIO_ENC_L_A_PIN (DL_GPIO_PIN_12)
+#define ENCODER_GPIO_ENC_L_B_PORT (GPIOA)
+#define ENCODER_GPIO_ENC_L_B_PIN (DL_GPIO_PIN_13)
+#define ENCODER_GPIO_ENC_R_A_PORT (GPIOB)
+#define ENCODER_GPIO_ENC_R_A_PIN (DL_GPIO_PIN_20)
+#define ENCODER_GPIO_ENC_R_B_PORT (GPIOB)
+#define ENCODER_GPIO_ENC_R_B_PIN (DL_GPIO_PIN_23)
+#define GRAY_SENSOR_GPIO_PORT (GPIOB)
+#define GRAY_SENSOR_GPIO_AD0_PIN (DL_GPIO_PIN_18)
+#define GRAY_SENSOR_GPIO_AD1_PIN (DL_GPIO_PIN_17)
+#define GRAY_SENSOR_GPIO_AD2_PIN (DL_GPIO_PIN_19)
+#define GRAY_SENSOR_GPIO_OUT_PIN (DL_GPIO_PIN_24)
+
+void SYSCFG_DL_init(void);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

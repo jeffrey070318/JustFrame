@@ -8,6 +8,7 @@
 
 #include <math.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #define MATH_PI         3.14159265358979323846f
@@ -79,6 +80,18 @@ static inline float math_wrap_2pi(float rad)
 static inline float math_angle_diff_rad(float target_rad, float current_rad)
 {
     return math_wrap_rad(target_rad - current_rad);
+}
+
+/* 二维向量逆时针旋转（angle_rad 单位 rad；云台相对底盘逆时针偏角 theta 时，v_c = Rz(theta) * v_g）。 */
+static inline bool math_rotate_2d(float x, float y, float angle_rad, float *x_out, float *y_out)
+{
+    if (x_out == NULL || y_out == NULL || !isfinite(x) || !isfinite(y) || !isfinite(angle_rad))
+        return false;
+    const float c = cosf(angle_rad);
+    const float s = sinf(angle_rad);
+    *x_out = x * c - y * s;
+    *y_out = x * s + y * c;
+    return true;
 }
 
 /* 一阶低通滤波器（RC 时间常数 tau_s，单位 s）。 */

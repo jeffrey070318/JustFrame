@@ -1,0 +1,41 @@
+{
+  "mcu": "MSPM0G3507",
+  "cpu_mhz": 80,
+  "uart": {
+    "UART1": { "inst": "UART0", "tx": "PA10", "rx": "PA11", "baud": 115200 },
+    "UART2": { "inst": "UART1", "tx": "PA8",  "rx": "PA9",  "baud": 115200 },
+    "UART3": { "inst": "UART2", "tx": "PB15", "rx": "PA22", "baud": 115200 }
+  },
+  "i2c": {
+    "OLED_I2C": { "inst": "I2C0", "scl": "PA31", "sda": "PA28", "speed_hz": 100000, "pull_up": true },
+    "MPU_I2C":  { "inst": "I2C1", "scl": "PB2",  "sda": "PB3",  "speed_hz": 400000, "pull_up": false }
+  },
+  "pwm": {
+    "MOTOR_L": { "inst": "TIMA0", "ch": 0, "pin": "PA0",  "freq_hz": 20000, "count_up": false },
+    "MOTOR_R": { "inst": "TIMA0", "ch": 1, "pin": "PA1",  "freq_hz": 20000, "count_up": false },
+    "SERVO_1": { "inst": "TIMG6", "ch": 0, "pin": "PA29", "freq_hz": 50,    "count_up": true },
+    "SERVO_2": { "inst": "TIMG7", "ch": 0, "pin": "PA26", "freq_hz": 50,    "count_up": true }
+  },
+  "gpio": {
+    "BOARD_LED": { "pin": "PB22", "mode": "out_low" },
+    "LED3":      { "pin": "PB25", "mode": "out_low" },
+    "LED4":      { "pin": "PB26", "mode": "out_low" },
+    "BUZZER":    { "pin": "PB13", "mode": "out_high" },
+    "KEY1":      { "pin": "PB16", "mode": "in_pu" },
+    "KEY2":      { "pin": "PA14", "mode": "in_pu" },
+    "KEY3":      { "pin": "PA15", "mode": "in_pu" },
+    "BOARD_KEY": { "pin": "PB21", "mode": "in_pu" },
+    "AIN1":      { "pin": "PA17", "mode": "out_low" },
+    "AIN2":      { "pin": "PA16", "mode": "out_low" },
+    "BIN1":      { "pin": "PB4",  "mode": "out_low" },
+    "BIN2":      { "pin": "PB1",  "mode": "out_low" },
+    "ENC_L_A":   { "pin": "PA12", "mode": "in_exti_both" },
+    "ENC_L_B":   { "pin": "PA13", "mode": "in_exti_both" },
+    "ENC_R_A":   { "pin": "PB20", "mode": "in_exti_both" },
+    "ENC_R_B":   { "pin": "PB23", "mode": "in_exti_both" },
+    "GRAY_AD0":  { "pin": "PB18", "mode": "out_low" },
+    "GRAY_AD1":  { "pin": "PB17", "mode": "out_low" },
+    "GRAY_AD2":  { "pin": "PB19", "mode": "out_low" },
+    "GRAY_OUT":  { "pin": "PB24", "mode": "in" }
+  }
+}
