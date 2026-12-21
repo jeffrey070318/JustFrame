@@ -10,6 +10,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "stm32f4xx_it.h"
+#include "bsp_fault.h"
 
 /* External variables --------------------------------------------------------*/
 extern PCD_HandleTypeDef hpcd_USB_OTG_FS;
@@ -53,6 +54,7 @@ void HardFault_Handler(void)
 {
   /* USER CODE BEGIN HardFault_IRQn 0 */
   __disable_irq();
+  bsp_fault_trigger(BSP_FAULT_HARDFAULT, 0u);
   /* USER CODE END HardFault_IRQn 0 */
   while (1)
   {

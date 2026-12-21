@@ -25,6 +25,10 @@ _Static_assert(sizeof(referee_robot_pos_t) == 16u, "0x0203 结构体长度不符
 _Static_assert(sizeof(referee_hurt_t) == 1u, "0x0206 结构体长度不符");
 _Static_assert(sizeof(referee_shoot_t) == 7u, "0x0207 结构体长度不符");
 _Static_assert(sizeof(referee_projectile_t) == 6u, "0x0208 结构体长度不符");
+_Static_assert(sizeof(referee_buff_t) == 6u, "0x0204 结构体长度不符");
+_Static_assert(sizeof(referee_rfid_t) == 4u, "0x0209 结构体长度不符");
+_Static_assert(sizeof(referee_custom_ctrl_t) == 30u, "0x0302 结构体长度不符");
+_Static_assert(sizeof(referee_vtm_remote_t) == 12u, "0x0304 结构体长度不符");
 
 static void referee_dispatch_frame(referee_t *dev, const uint8_t *frame,
                                    uint16_t payload_len, uint32_t now_ms)
@@ -65,6 +69,22 @@ static void referee_dispatch_frame(referee_t *dev, const uint8_t *frame,
         dst = &dev->state.projectile;
         expected_len = (uint16_t)sizeof(dev->state.projectile);
         break;
+    case REFEREE_CMD_ROBOT_BUFF:
+        dst = &dev->state.buff;
+        expected_len = (uint16_t)sizeof(dev->state.buff);
+        break;
+    case REFEREE_CMD_RFID_STATUS:
+        dst = &dev->state.rfid;
+        expected_len = (uint16_t)sizeof(dev->state.rfid);
+        break;
+    case REFEREE_CMD_CUSTOM_CTRL:
+        dst = &dev->state.custom_ctrl;
+        expected_len = (uint16_t)sizeof(dev->state.custom_ctrl);
+        break;
+    case REFEREE_CMD_VTM_REMOTE:
+        dst = &dev->state.vtm_remote;
+        expected_len = (uint16_t)sizeof(dev->state.vtm_remote);
+        break;
     default:
         break;
     }
@@ -76,6 +96,10 @@ static void referee_dispatch_frame(referee_t *dev, const uint8_t *frame,
             dev->state.robot_status_seq++;
         else if (cmd_id == REFEREE_CMD_POWER_HEAT)
             dev->state.power_heat_seq++;
+        else if (cmd_id == REFEREE_CMD_CUSTOM_CTRL)
+            dev->state.custom_ctrl_seq++;
+        else if (cmd_id == REFEREE_CMD_VTM_REMOTE)
+            dev->state.vtm_remote_seq++;
     }
 
     dev->state.rx_frame_count++;
@@ -213,4 +237,51 @@ bsp_status_t referee_send_raw(referee_t *dev, const uint8_t *data, uint16_t len,
         return BSP_ERR_INVALID_ARG;
 
     return bsp_uart_send(dev->uart, data, len, mode);
+}
+
+uint16_t referee_pack_interactive(uint8_t seq, uint16_t sub_cmd_id,
+                                  uint16_t sender_id, uint16_t receiver_id,
+                                  const uint8_t *payload, uint16_t payload_len,
+                                  uint8_t *out_buf, size_t out_cap)
+{
+    if (out_buf == NULL || (payload_len > 0u && payload == NULL) || payload_len > 112u)
+        return 0u;
+
+    const uint16_t data_len = (uint16_t)(6u + payload_len);
+    const uint16_t total_len = (uint16_t)(REFEREE_DATA_OFFSET + data_len + REFEREE_TAIL_LEN);
+    if (out_cap < total_len)
+        return 0u;
+
+    out_buf[0] = REFEREE_SOF;
+    out_buf[1] = (uint8_t)(data_len & 0xFFu);
+    out_buf[2] = (uint8_t)(data_len >> 8);
+    out_buf[3] = seq;
+    dji_crc8_append(out_buf, REFEREE_HEADER_LEN);
+
+    out_buf[5] = (uint8_t)(REFEREE_CMD_INTERACTIVE & 0xFFu);
+    out_buf[6] = (uint8_t)(REFEREE_CMD_INTERACTIVE >> 8);
+    out_buf[7] = (uint8_t)(sub_cmd_id & 0xFFu);
+    out_buf[8] = (uint8_t)(sub_cmd_id >> 8);
+    out_buf[9] = (uint8_t)(sender_id & 0xFFu);
+    out_buf[10] = (uint8_t)(sender_id >> 8);
+    out_buf[11] = (uint8_t)(receiver_id & 0xFFu);
+    out_buf[12] = (uint8_t)(receiver_id >> 8);
+
+    if (payload_len > 0u)
+        memcpy(out_buf + 13u, payload, payload_len);
+
+    dji_crc16_append(out_buf, total_len);
+    return total_len;
+}
+
+uint16_t referee_pack_sentry_decision(uint8_t seq, uint16_t sender_id, uint32_t decision_bits,
+                                      uint8_t *out_buf, size_t out_cap)
+{
+    uint8_t payload[4];
+    payload[0] = (uint8_t)(decision_bits & 0xFFu);
+    payload[1] = (uint8_t)((decision_bits >> 8) & 0xFFu);
+    payload[2] = (uint8_t)((decision_bits >> 16) & 0xFFu);
+    payload[3] = (uint8_t)((decision_bits >> 24) & 0xFFu);
+    return referee_pack_interactive(seq, 0x0120u, sender_id, 0x8080u,
+                                    payload, sizeof(payload), out_buf, out_cap);
 }

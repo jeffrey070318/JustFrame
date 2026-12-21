@@ -184,4 +184,176 @@ static inline float math_ramp_update(math_ramp_t *r, float target, float dt_s)
     return r->out;
 }
 
+/* 三次 Hermite 平滑插值，输入 t 自动限幅至 [0, 1]，输出 [0, 1]。 */
+static inline float math_smoothstep(float t)
+{
+    const float u = math_clamp(t, 0.0f, 1.0f);
+    return u * u * (3.0f - 2.0f * u);
+}
+
+/* 非对称加减速斜坡限速器：允许分别配置正向增量速率与负向减速速率（均 >= 0，单位/s）。 */
+typedef struct
+{
+    float accel_rate;
+    float decel_rate;
+    float out;
+} math_asym_ramp_t;
+
+static inline void math_asym_ramp_init(math_asym_ramp_t *r, float accel_rate,
+                                       float decel_rate, float init_val)
+{
+    r->accel_rate = (isfinite(accel_rate) && accel_rate > 0.0f) ? accel_rate : 0.0f;
+    r->decel_rate = (isfinite(decel_rate) && decel_rate > 0.0f) ? decel_rate : 0.0f;
+    r->out = isfinite(init_val) ? init_val : 0.0f;
+}
+
+static inline float math_asym_ramp_update(math_asym_ramp_t *r, float target, float dt_s)
+{
+    if (!isfinite(target) || !isfinite(dt_s) || dt_s <= 0.0f)
+        return r->out;
+
+    const float diff = target - r->out;
+    const bool expanding = (fabsf(target) > fabsf(r->out)) && ((target * r->out) >= 0.0f);
+    const float rate = expanding ? r->accel_rate : r->decel_rate;
+    if (rate <= 0.0f)
+    {
+        r->out = target;
+        return r->out;
+    }
+
+    const float max_step = rate * dt_s;
+    if (diff > max_step)
+        r->out += max_step;
+    else if (diff < -max_step)
+        r->out -= max_step;
+    else
+        r->out = target;
+    return r->out;
+}
+
+/* 三维向量基础运算。 */
+static inline float math_vec3_dot(const float a[3], const float b[3])
+{
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+static inline void math_vec3_cross(const float a[3], const float b[3], float out[3])
+{
+    const float x = a[1] * b[2] - a[2] * b[1];
+    const float y = a[2] * b[0] - a[0] * b[2];
+    const float z = a[0] * b[1] - a[1] * b[0];
+    out[0] = x;
+    out[1] = y;
+    out[2] = z;
+}
+
+static inline float math_vec3_norm(const float v[3])
+{
+    return sqrtf(math_vec3_dot(v, v));
+}
+
+static inline bool math_vec3_normalize(const float v[3], float out[3])
+{
+    const float n = math_vec3_norm(v);
+    if (!isfinite(n) || n < 1e-12f)
+        return false;
+    const float inv = 1.0f / n;
+    out[0] = v[0] * inv;
+    out[1] = v[1] * inv;
+    out[2] = v[2] * inv;
+    return true;
+}
+
+/* 单位四元数 q={w,x,y,z} 旋转三维向量：v_out = q * v * q^-1（机体系到世界系）。 */
+static inline void math_quat_rotate_vec3(const float q[4], const float v[3], float out[3])
+{
+    const float w = q[0];
+    const float qv[3] = {q[1], q[2], q[3]};
+    float t[3];
+    float c[3];
+    math_vec3_cross(qv, v, t);
+    t[0] *= 2.0f;
+    t[1] *= 2.0f;
+    t[2] *= 2.0f;
+    math_vec3_cross(qv, t, c);
+    out[0] = v[0] + w * t[0] + c[0];
+    out[1] = v[1] + w * t[1] + c[1];
+    out[2] = v[2] + w * t[2] + c[2];
+}
+
+/* 单位四元数逆旋转三维向量：v_out = q^-1 * v * q（世界系到机体系）。 */
+static inline void math_quat_inv_rotate_vec3(const float q[4], const float v[3], float out[3])
+{
+    const float q_conj[4] = {q[0], -q[1], -q[2], -q[3]};
+    math_quat_rotate_vec3(q_conj, v, out);
+}
+
+/* IEEE-754 半精度 float16 与单精度 float 互转（常用于 CAN 紧凑打包与硬件四元数解析）。 */
+static inline float math_float16_to_float(uint16_t h)
+{
+    const uint32_t sign = ((uint32_t)(h & 0x8000u)) << 16;
+    const uint32_t exp = (uint32_t)((h >> 10) & 0x1Fu);
+    const uint32_t mant = (uint32_t)(h & 0x03FFu);
+    uint32_t bits = 0u;
+
+    if (exp == 0u)
+    {
+        if (mant == 0u)
+        {
+            bits = sign;
+        }
+        else
+        {
+            uint32_t m = mant;
+            uint32_t e = 127u - 14u;
+            while ((m & 0x0400u) == 0u)
+            {
+                m <<= 1;
+                e -= 1u;
+            }
+            m &= 0x03FFu;
+            bits = sign | (e << 23) | (m << 13);
+        }
+    }
+    else if (exp == 31u)
+    {
+        bits = sign | 0x7F800000u | (mant << 13);
+    }
+    else
+    {
+        bits = sign | ((exp + (127u - 15u)) << 23) | (mant << 13);
+    }
+
+    union
+    {
+        uint32_t u;
+        float f;
+    } cvt;
+    cvt.u = bits;
+    return cvt.f;
+}
+
+static inline uint16_t math_float_to_float16(float x)
+{
+    union
+    {
+        uint32_t u;
+        float f;
+    } cvt;
+    cvt.f = x;
+
+    const uint16_t sign = (uint16_t)((cvt.u >> 16) & 0x8000u);
+    const int32_t exp = (int32_t)((cvt.u >> 23) & 0xFFu) - 127;
+    const uint32_t mant = cvt.u & 0x007FFFFFu;
+
+    if (exp == 128)
+        return (uint16_t)(sign | 0x7C00u | ((mant != 0u) ? 0x0200u : 0u));
+    if (exp > 15)
+        return (uint16_t)(sign | 0x7C00u);
+    if (exp < -14)
+        return sign;
+
+    return (uint16_t)(sign | ((uint16_t)(exp + 15) << 10) | (uint16_t)(mant >> 13));
+}
+
 #endif

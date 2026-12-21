@@ -220,3 +220,48 @@ void hipnuc_get_state(const hipnuc_t *dev, hipnuc_state_t *out)
 
     out->online = (dev->daemon != NULL) ? daemon_is_online(dev->daemon) : out->valid;
 }
+
+static int16_t hipnuc_le16(const uint8_t *p)
+{
+    return (int16_t)((uint16_t)p[0] | ((uint16_t)p[1] << 8));
+}
+
+bool hipnuc_can_parse_frame(hipnuc_state_t *state, uint32_t can_id, uint8_t node_id,
+                            const uint8_t data[8], uint32_t now_ms)
+{
+    if (state == NULL || data == NULL || can_id < node_id)
+        return false;
+
+    const uint32_t base = can_id - node_id;
+    const float deg2rad = 0.01745329251994329577f;
+
+    if (base == 0x180u)
+    {
+        for (uint8_t i = 0u; i < 3u; ++i)
+            state->accel_m_s2[i] = (float)hipnuc_le16(&data[i * 2u]) * 0.001f * 9.80665f;
+    }
+    else if (base == 0x280u)
+    {
+        for (uint8_t i = 0u; i < 3u; ++i)
+            state->gyro_rad_s[i] = (float)hipnuc_le16(&data[i * 2u]) * 0.1f * deg2rad;
+    }
+    else if (base == 0x380u)
+    {
+        for (uint8_t i = 0u; i < 3u; ++i)
+            state->euler_rad[i] = (float)hipnuc_le16(&data[i * 2u]) * 0.01f * deg2rad;
+    }
+    else if (base == 0x480u)
+    {
+        for (uint8_t i = 0u; i < 4u; ++i)
+            state->quat[i] = (float)hipnuc_le16(&data[i * 2u]) * 0.0001f;
+    }
+    else
+    {
+        return false;
+    }
+
+    state->rx_count += 1u;
+    state->last_rx_ms = now_ms;
+    state->valid = true;
+    return true;
+}

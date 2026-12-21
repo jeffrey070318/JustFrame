@@ -44,4 +44,21 @@ bsp_status_t ws2812_set_pixel(ws2812_t *dev, uint16_t index, uint8_t r, uint8_t 
 bsp_status_t ws2812_fill(ws2812_t *dev, uint8_t r, uint8_t g, uint8_t b);
 bsp_status_t ws2812_flush(ws2812_t *dev);
 
+/* HSV 转 RGB（h_deg=[0,360), s=[0,1], v=[0,1]）。 */
+void ws2812_hsv_to_rgb(float h_deg, float s, float v,
+                       uint8_t *r_out, uint8_t *g_out, uint8_t *b_out);
+
+/* 多模块位掩码优先级状态灯仲裁（OK < BUSY < WARNING < ERROR）。 */
+typedef enum
+{
+    WS2812_STATUS_OK = 0u,
+    WS2812_STATUS_BUSY,
+    WS2812_STATUS_WARNING,
+    WS2812_STATUS_ERROR
+} ws2812_status_level_t;
+
+ws2812_status_level_t ws2812_arbitrate_status(uint32_t busy_mask, uint32_t warn_mask,
+                                              uint32_t error_mask,
+                                              uint8_t *r_out, uint8_t *g_out, uint8_t *b_out);
+
 #endif

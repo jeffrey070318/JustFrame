@@ -15,15 +15,17 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include "bsp_encoder.h"
 #include "bsp_gpio.h"
 #include "bsp_pwm.h"
 #include "bsp_status.h"
 
-/* H 桥控制形态：PWM_DIR 对应 DRV8701E 等 1 PWM + 1 方向引脚；PWM_IN12 对应 TB6612/L298N 等 1 PWM + 2 方向引脚。 */
+/* H 桥控制形态：PWM_DIR 对应 DRV8701E；PWM_IN12 对应 TB6612/L298N；PWM_DUAL 对应 HIP4082/BTN7971 双路 PWM。 */
 typedef enum
 {
     DC_MOTOR_BRIDGE_PWM_DIR = 0,
-    DC_MOTOR_BRIDGE_PWM_IN12
+    DC_MOTOR_BRIDGE_PWM_IN12,
+    DC_MOTOR_BRIDGE_PWM_DUAL
 } dc_motor_bridge_t;
 
 /* 停机方式：COAST 为自由滑行，BRAKE 为短接刹车（仅 PWM_IN12 支持双向拉高刹车，PWM_DIR 恒为 0 占空比）。 */
@@ -39,11 +41,14 @@ typedef struct
     dc_motor_stop_mode_t stop_mode;
     uint8_t pwm_timer_id;
     uint8_t pwm_channel;
+    uint8_t pwm2_timer_id;         /* 仅 PWM_DUAL 模式使用：反向 PWM 定时器序号 */
+    uint8_t pwm2_channel;          /* 仅 PWM_DUAL 模式使用：反向 PWM 通道 1~4 */
     float pwm_period_s;            /* PWM 周期 [s]，<= 0 时保留板级默认周期 */
     bsp_gpio_pin_t dir_pin1;       /* PWM_DIR 模式为 PHASE/DIR，PWM_IN12 模式为 IN1 */
     bsp_gpio_pin_t dir_pin2;       /* PWM_IN12 模式为 IN2，PWM_DIR 模式填 BSP_GPIO_PIN_NONE */
-    bsp_gpio_pin_t enc_a_pin;      /* 编码器 A 相引脚（填 BSP_GPIO_PIN_NONE 表示无编码器纯开环） */
-    bsp_gpio_pin_t enc_b_pin;      /* 编码器 B 相引脚 */
+    uint8_t enc_timer_id;          /* 硬件正交编码器定时器序号（> 0 时走 bsp_encoder；0 时按 enc_a/b 走 EXTI） */
+    bsp_gpio_pin_t enc_a_pin;      /* 软解码编码器 A 相引脚（无编码器或硬件编码器模式填 BSP_GPIO_PIN_NONE） */
+    bsp_gpio_pin_t enc_b_pin;      /* 软解码编码器 B 相引脚 */
     uint32_t counts_per_rev;       /* 输出轴每圈四倍频脉冲数（4 * PPR * 减速比）；0 时 rad 输出保持 0 */
     float max_duty;                /* 输出占空比上限，范围 (0.0, 1.0]，0 默认 1.0 */
     bool motor_reverse;            /* 反转驱动输出极性 */
@@ -67,6 +72,8 @@ typedef struct
 {
     dc_motor_cfg_t cfg;
     bsp_pwm_dev_t *pwm;
+    bsp_pwm_dev_t *pwm2;
+    bsp_encoder_dev_t *hw_enc;     /* 非 NULL 时使用硬件定时器正交编码器 */
     volatile int32_t enc_total;
     volatile uint32_t enc_invalid;
     volatile uint8_t enc_state;

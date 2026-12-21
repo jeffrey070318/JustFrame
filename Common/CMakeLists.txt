@@ -1,87 +1,223 @@
 # Common 共享底座：显式维护源码清单，禁止使用 GLOB_RECURSE 静默纳管文件
 
 set(JF_COMMON_SOURCES
+    BSP/bsp_fault.c
+    BSP/bsp_rs485.c
+    BSP/bsp_soft_i2c.c
     System/TopicBus/topic_bus.c
     System/Daemon/daemon.c
     System/EventBus/event_bus.c
+    System/ParamStore/param_store.c
+    System/Scheduler/scheduler.c
+    System/FSM/fsm.c
+    System/SoftTimer/soft_timer.c
+    System/TopicBridge/topic_bridge.c
+    Protocol/CanProto/can_proto.c
+    Protocol/Vision/master_protocol.c
+    Protocol/Vision/seasky_protocol.c
+    Protocol/Vision/maix_vision.c
+    Protocol/Modbus/modbus_rtu.c
+    Utils/ring_buffer.c
+    Utils/crc.c
     Debug/vofa.c
+    Debug/serialplot.c
+    Debug/cli.c
+    Debug/signal_generator.c
+    Debug/motor_test.c
+    Debug/motor_zero.c
     Algorithm/Mahony/mahony.c
     Algorithm/Kalman/kalman.c
     Algorithm/VQF/vqf.c
+    Algorithm/Attitude/qekf.c
+    Algorithm/Attitude/madgwick.c
+    Algorithm/Filter/biquad_filter.c
+    Algorithm/Filter/iir_sos.c
+    Algorithm/Filter/fir_filter.c
+    Algorithm/Filter/lms_filter.c
+    Algorithm/Filter/median_filter.c
+    Algorithm/Filter/ols.c
+    Algorithm/Filter/td_fhan.c
+    Algorithm/DSP/dsp_window.c
+    Algorithm/DSP/dsp_fft.c
+    Algorithm/DSP/signal_measure.c
     Algorithm/Kinematics/Mecanum/mecanum.c
     Algorithm/Kinematics/Omni4/omni4.c
     Algorithm/Kinematics/Omni3/omni3.c
     Algorithm/Kinematics/FiveBar/five_bar.c
+    Algorithm/Kinematics/Swerve/swerve.c
+    Algorithm/Kinematics/Differential/differential.c
+    Algorithm/Kinematics/SerialLegCad/serial_leg_cad.c
+    Algorithm/Kinematics/CrankSlider/crank_slider.c
+    Algorithm/Kinematics/Robotics/robotics.c
+    Algorithm/Estimator/rls.c
+    Algorithm/Estimator/observe_physical.c
+    Algorithm/Ballistics/ballistic_solver.c
+    Algorithm/Trajectory/trajectory_profile.c
+    Algorithm/SysId/prbs_isid.c
     Controller/PID/pid.c
     Controller/SMC/smc.c
     Controller/LESO/leso.c
-    Controller/Power/power_limit.c
+    Controller/LESO/mimo_leso.c
+    Controller/LDOB/ldob.c
+    Controller/LQR/lqr.c
+    Controller/MPC/linear_mpc.c
+    Controller/AGC/agc.c
+    Module/LineControl/line_control.c
+    Module/SingleAxis/lqr_eso_axis.c
+    Module/Power/power_limit.c
+    Module/Power/power_planner.c
+    Module/Shoot/shoot_control.c
     Device/Motor/DJI/dji_motor.c
     Device/Motor/DM/dm_motor.c
     Device/Motor/DC/dc_motor.c
     Device/Motor/Stepper28BYJ48/stepper_28byj48.c
+    Device/Motor/StepperStepDir/stepper_stepdir.c
     Device/Motor/ZDT/zdt_motor.c
+    Device/Motor/Servo/servo.c
+    Device/Motor/LK/lk_motor.c
+    Device/Motor/BM/bm_motor.c
+    Device/Motor/Unitree/unitree_motor.c
+    Device/Motor/XIAOMI/xiaomi_motor.c
+    Device/Motor/LZ/lz_motor.c
+    Device/Motor/HT04/ht04_motor.c
+    Device/Switch/gpio_switch.c
     Device/Indicator/Buzzer/buzzer.c
     Device/Indicator/LED/led.c
     Device/Indicator/WS2812/ws2812.c
     Device/Input/Key/key.c
+    Device/Input/Joystick/joystick.c
+    Device/Input/PS2/ps2.c
+    Device/Input/Keyboard/keyboard_handler.c
     Device/Display/OLED/oled.c
+    Device/Display/ST7789V/st7789v.c
+    Device/Display/TJC_HMI/tjc_hmi.c
     Device/Sensor/Grayscale/grayscale.c
     Device/Sensor/TFminiPlus/tfmini_plus.c
+    Device/Sensor/OpticalFlow/optical_flow.c
+    Device/Sensor/IST8310/ist8310.c
+    Device/Sensor/TOF400C/tof400c.c
+    Device/Sensor/HCSR04/hcsr04.c
+    Device/Sensor/AS5600/as5600.c
+    Device/Sensor/JYME02/jyme02_can.c
+    Device/Sensor/STP23L/stp23l.c
+    Device/Sensor/AD9833/ad9833.c
     Device/Bluetooth/HC05/hc05.c
     Device/Referee/dji_crc.c
     Device/Referee/referee.c
+    Device/Referee/referee_ui.c
+    Device/Vision/CameraSync/camera_sync.c
     Device/Remote/DBUS/dbus.c
     Device/Remote/SBUS/sbus.c
     Device/Remote/VT13/vt13.c
     Device/Power/Supercap/supercap.c
+    Device/Power/PowerMeter/power_meter.c
     Device/IMU/Hipnuc/hipnuc.c
     Device/IMU/LPMS/lpms.c
     Device/IMU/BMI088/bmi088.c
     Device/IMU/DM/dm_imu.c
     Device/IMU/XR/xr_imu.c
+    Device/IMU/MPU6050/mpu6050.c
+    Device/IMU/JY901S/jy901s.c
+    Device/IMU/WIT/wit_imu.c
+    Device/IMU/ICM20602/icm20602.c
 )
 
 set(JF_COMMON_INCLUDE_DIRS
     "${CMAKE_CURRENT_SOURCE_DIR}/Algorithm/Mahony"
     "${CMAKE_CURRENT_SOURCE_DIR}/Algorithm/Kalman"
     "${CMAKE_CURRENT_SOURCE_DIR}/Algorithm/VQF"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Algorithm/Attitude"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Algorithm/Filter"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Algorithm/DSP"
     "${CMAKE_CURRENT_SOURCE_DIR}/Algorithm/Kinematics/Mecanum"
     "${CMAKE_CURRENT_SOURCE_DIR}/Algorithm/Kinematics/Omni4"
     "${CMAKE_CURRENT_SOURCE_DIR}/Algorithm/Kinematics/Omni3"
     "${CMAKE_CURRENT_SOURCE_DIR}/Algorithm/Kinematics/FiveBar"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Algorithm/Kinematics/Swerve"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Algorithm/Kinematics/Differential"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Algorithm/Kinematics/SerialLegCad"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Algorithm/Kinematics/CrankSlider"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Algorithm/Kinematics/Robotics"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Algorithm/Estimator"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Algorithm/Ballistics"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Algorithm/Trajectory"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Algorithm/SysId"
     "${CMAKE_CURRENT_SOURCE_DIR}/BSP"
     "${CMAKE_CURRENT_SOURCE_DIR}/Controller/PID"
     "${CMAKE_CURRENT_SOURCE_DIR}/Controller/SMC"
     "${CMAKE_CURRENT_SOURCE_DIR}/Controller/LESO"
-    "${CMAKE_CURRENT_SOURCE_DIR}/Controller/Power"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Controller/LDOB"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Controller/LQR"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Controller/MPC"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Controller/AGC"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Module/LineControl"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Module/SingleAxis"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Module/Power"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Module/Shoot"
     "${CMAKE_CURRENT_SOURCE_DIR}/Debug"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Motor/DJI"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Motor/DM"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Motor/DC"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Motor/Stepper28BYJ48"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Motor/StepperStepDir"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Motor/ZDT"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Motor/Servo"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Motor/LK"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Motor/BM"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Motor/Unitree"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Motor/XIAOMI"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Motor/LZ"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Motor/HT04"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Switch"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Indicator/Buzzer"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Indicator/LED"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Indicator/WS2812"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Input/Key"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Input/Joystick"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Input/PS2"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Input/Keyboard"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Display/OLED"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Display/ST7789V"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Display/TJC_HMI"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Sensor/Grayscale"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Sensor/TFminiPlus"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Sensor/OpticalFlow"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Sensor/IST8310"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Sensor/TOF400C"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Sensor/HCSR04"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Sensor/AS5600"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Sensor/JYME02"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Sensor/STP23L"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Sensor/AD9833"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Bluetooth/HC05"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Referee"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Remote/DBUS"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Remote/SBUS"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Remote/VT13"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/Power/Supercap"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Power/PowerMeter"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/IMU"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/IMU/Hipnuc"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/IMU/LPMS"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/IMU/BMI088"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/IMU/DM"
     "${CMAKE_CURRENT_SOURCE_DIR}/Device/IMU/XR"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/IMU/MPU6050"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/IMU/JY901S"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/IMU/WIT"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/IMU/ICM20602"
     "${CMAKE_CURRENT_SOURCE_DIR}/System/TopicBus"
     "${CMAKE_CURRENT_SOURCE_DIR}/System/Daemon"
     "${CMAKE_CURRENT_SOURCE_DIR}/System/EventBus"
+    "${CMAKE_CURRENT_SOURCE_DIR}/System/ParamStore"
+    "${CMAKE_CURRENT_SOURCE_DIR}/System/Scheduler"
+    "${CMAKE_CURRENT_SOURCE_DIR}/System/FSM"
+    "${CMAKE_CURRENT_SOURCE_DIR}/System/SoftTimer"
+    "${CMAKE_CURRENT_SOURCE_DIR}/System/TopicBridge"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Protocol/CanProto"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Protocol/Vision"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Protocol/Modbus"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Device/Vision/CameraSync"
     "${CMAKE_CURRENT_SOURCE_DIR}/Utils"
 )
 

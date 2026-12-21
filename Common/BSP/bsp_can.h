@@ -79,6 +79,9 @@ bsp_status_t bsp_can_send(bsp_can_dev_t *dev, const uint8_t *data, uint8_t len,
 /* 不依赖设备句柄直接发送标准经典帧（1~8 字节），用于一对多合帧发送等高频场景。 */
 bsp_status_t bsp_can_send_raw(bsp_can_bus_t bus, uint32_t id, const uint8_t *data, uint8_t len);
 
+/* 不依赖设备句柄直接发送 29 位扩展经典帧（1~8 字节），用于灵足/小米等扩展 ID 动态编码电机。 */
+bsp_status_t bsp_can_send_ext_raw(bsp_can_bus_t bus, uint32_t ext_id, const uint8_t *data, uint8_t len);
+
 /* 查询单条物理总线发送队列剩余槽位，以及只读诊断统计指针。 */
 uint32_t bsp_can_tx_free_level(bsp_can_bus_t bus);
 const bsp_can_bus_diag_t *bsp_can_get_bus_diag(bsp_can_bus_t bus);

@@ -325,3 +325,29 @@ bool five_bar_torque_to_force(const five_bar_t *fb, const five_bar_state_t *stat
     *tp_nm_out = tp;
     return true;
 }
+
+void five_bar_scale_torques(float *t1_nm, float *t4_nm, float max_abs_torque_nm)
+{
+    if (t1_nm == NULL || t4_nm == NULL || !isfinite(max_abs_torque_nm) || max_abs_torque_nm <= 0.0f)
+        return;
+    const float peak = fmaxf(fabsf(*t1_nm), fabsf(*t4_nm));
+    if (peak > max_abs_torque_nm)
+    {
+        const float s = max_abs_torque_nm / peak;
+        *t1_nm *= s;
+        *t4_nm *= s;
+    }
+}
+
+float five_bar_ground_normal_force(const five_bar_state_t *state,
+                                   float f0_n, float f_passive_n, float tp_nm,
+                                   float leg_tilt_rad, float wheel_mass_kg,
+                                   float wheel_az_m_s2, float gravity_m_s2)
+{
+    if (state == NULL || state->l0_m <= 1e-5f)
+        return 0.0f;
+    const float f_axial = f0_n + f_passive_n;
+    return f_axial * cosf(leg_tilt_rad) +
+           (tp_nm * sinf(leg_tilt_rad)) / state->l0_m +
+           wheel_mass_kg * (gravity_m_s2 + wheel_az_m_s2);
+}

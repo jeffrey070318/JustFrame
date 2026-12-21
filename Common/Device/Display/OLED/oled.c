@@ -68,6 +68,7 @@ bsp_status_t oled_init(oled_t *dev, const oled_cfg_t *cfg)
     if (st != BSP_OK)
         return st;
 
+    dev->col_offset = cfg->col_offset;
     dev->initialized = true;
     return BSP_OK;
 }
@@ -236,7 +237,9 @@ bsp_status_t oled_refresh(oled_t *dev)
 
     for (uint8_t page = 0u; page < OLED_PAGE_COUNT; ++page)
     {
-        const uint8_t pos_cmds[3] = {(uint8_t)(0xB0u + page), 0x10u, 0x00u};
+        const uint8_t col_lo = (uint8_t)(dev->col_offset & 0x0Fu);
+        const uint8_t col_hi = (uint8_t)(0x10u | ((dev->col_offset >> 4) & 0x0Fu));
+        const uint8_t pos_cmds[3] = {(uint8_t)(0xB0u + page), col_hi, col_lo};
         bsp_status_t st = oled_write_cmds(dev, pos_cmds, (uint16_t)sizeof(pos_cmds));
         if (st != BSP_OK)
             return st;
@@ -269,4 +272,80 @@ bsp_status_t oled_show_logo(oled_t *dev)
         }
     }
     return oled_refresh(dev);
+}
+
+void oled_draw_rect(oled_t *dev, int16_t x, int16_t y, uint8_t w, uint8_t h, bool filled, oled_pen_t pen)
+{
+    if (dev == NULL || w == 0u || h == 0u)
+        return;
+
+    if (filled)
+    {
+        for (int16_t yy = y; yy < (int16_t)(y + h); ++yy)
+        {
+            for (int16_t xx = x; xx < (int16_t)(x + w); ++xx)
+                oled_draw_point(dev, xx, yy, pen);
+        }
+        return;
+    }
+
+    for (int16_t xx = x; xx < (int16_t)(x + w); ++xx)
+    {
+        oled_draw_point(dev, xx, y, pen);
+        oled_draw_point(dev, xx, (int16_t)(y + h - 1u), pen);
+    }
+    for (int16_t yy = y; yy < (int16_t)(y + h); ++yy)
+    {
+        oled_draw_point(dev, x, yy, pen);
+        oled_draw_point(dev, (int16_t)(x + w - 1u), yy, pen);
+    }
+}
+
+void oled_draw_circle(oled_t *dev, int16_t cx, int16_t cy, uint8_t radius, bool filled, oled_pen_t pen)
+{
+    if (dev == NULL)
+        return;
+
+    int16_t x = (int16_t)radius;
+    int16_t y = 0;
+    int16_t err = 1 - x;
+
+    while (x >= y)
+    {
+        if (filled)
+        {
+            for (int16_t i = (int16_t)(cx - x); i <= (int16_t)(cx + x); ++i)
+            {
+                oled_draw_point(dev, i, (int16_t)(cy + y), pen);
+                oled_draw_point(dev, i, (int16_t)(cy - y), pen);
+            }
+            for (int16_t i = (int16_t)(cx - y); i <= (int16_t)(cx + y); ++i)
+            {
+                oled_draw_point(dev, i, (int16_t)(cy + x), pen);
+                oled_draw_point(dev, i, (int16_t)(cy - x), pen);
+            }
+        }
+        else
+        {
+            oled_draw_point(dev, (int16_t)(cx + x), (int16_t)(cy + y), pen);
+            oled_draw_point(dev, (int16_t)(cx + y), (int16_t)(cy + x), pen);
+            oled_draw_point(dev, (int16_t)(cx - y), (int16_t)(cy + x), pen);
+            oled_draw_point(dev, (int16_t)(cx - x), (int16_t)(cy + y), pen);
+            oled_draw_point(dev, (int16_t)(cx - x), (int16_t)(cy - y), pen);
+            oled_draw_point(dev, (int16_t)(cx - y), (int16_t)(cy - x), pen);
+            oled_draw_point(dev, (int16_t)(cx + y), (int16_t)(cy - x), pen);
+            oled_draw_point(dev, (int16_t)(cx + x), (int16_t)(cy - y), pen);
+        }
+
+        y += 1;
+        if (err < 0)
+        {
+            err += 2 * y + 1;
+        }
+        else
+        {
+            x -= 1;
+            err += 2 * (y - x + 1);
+        }
+    }
 }

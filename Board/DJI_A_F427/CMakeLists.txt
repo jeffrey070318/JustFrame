@@ -10,6 +10,8 @@ set(JF_BOARD_BSP_SOURCES
     BSP/bsp_can.c
     BSP/bsp_uart.c
     BSP/bsp_pwm.c
+    BSP/bsp_flash.c
+    BSP/bsp_encoder.c
 )
 
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE ${JF_BOARD_BSP_SOURCES})

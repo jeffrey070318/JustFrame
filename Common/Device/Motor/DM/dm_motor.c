@@ -89,7 +89,7 @@ bool dm_motor_cfg_valid(const dm_motor_cfg_t *cfg)
         return false;
 
     if (!isfinite(cfg->torque_limit_nm) || cfg->torque_limit_nm < 0.0f ||
-        cfg->torque_limit_nm > lim->torque_max_nm)
+        cfg->torque_limit_nm > lim->torque_max_nm || !isfinite(cfg->zero_offset_rad))
         return false;
 
     return true;
@@ -156,7 +156,8 @@ bool dm_motor_parse_frame(dm_motor_t *dev, const uint8_t data[8], uint32_t now_m
     const uint32_t t_int = (((uint32_t)data[4] & 0x0Fu) << 8) | (uint32_t)data[5];
 
     const float sign = dev->cfg.reverse ? -1.0f : 1.0f;
-    const float pos = sign * dm_uint_to_float(p_int, -lim->pos_max_rad, lim->pos_max_rad, 16u);
+    const float raw_pos = sign * dm_uint_to_float(p_int, -lim->pos_max_rad, lim->pos_max_rad, 16u);
+    const float pos = raw_pos - dev->cfg.zero_offset_rad;
     const float vel = sign * dm_uint_to_float(v_int, -lim->vel_max_rad_s, lim->vel_max_rad_s, 12u);
     const float tor = sign * dm_uint_to_float(t_int, -lim->torque_max_nm, lim->torque_max_nm, 12u);
     const float t_mos = (float)data[6];
@@ -172,7 +173,7 @@ bool dm_motor_parse_frame(dm_motor_t *dev, const uint8_t data[8], uint32_t now_m
         if (dt_ms > 0u && dt_ms <= DM_GLITCH_WINDOW_MS)
         {
             const float wrap_span = 2.0f * lim->pos_max_rad;
-            const float step = fabsf(remainderf(pos - dev->state.pos_rad, wrap_span));
+            const float step = fabsf(remainderf(raw_pos - dev->state.raw_pos_rad, wrap_span));
             const float max_step = DM_GLITCH_MARGIN_RAD + lim->vel_max_rad_s * (float)dt_ms * 0.001f;
             if (step > max_step && !dev->glitch_pending)
             {
@@ -190,6 +191,7 @@ bool dm_motor_parse_frame(dm_motor_t *dev, const uint8_t data[8], uint32_t now_m
     dev->glitch_pending = false;
     dev->state.motor_id = id;
     dev->state.err_state = err_state;
+    dev->state.raw_pos_rad = raw_pos;
     dev->state.pos_rad = pos;
     dev->state.vel_rad_s = vel;
     dev->state.torque_nm = tor;
@@ -215,6 +217,19 @@ void dm_motor_get_state(const dm_motor_t *dev, dm_motor_state_t *out)
     DM_UNLOCK();
 
     out->online = (dev->daemon != NULL) ? daemon_is_online(dev->daemon) : out->valid;
+}
+
+bsp_status_t dm_motor_set_zero_offset(dm_motor_t *dev, float zero_offset_rad)
+{
+    if (dev == NULL || !dev->initialized || !isfinite(zero_offset_rad))
+        return BSP_ERR_INVALID_ARG;
+
+    DM_LOCK();
+    dev->cfg.zero_offset_rad = zero_offset_rad;
+    if (dev->state.valid)
+        dev->state.pos_rad = dev->state.raw_pos_rad - zero_offset_rad;
+    DM_UNLOCK();
+    return BSP_OK;
 }
 
 bsp_status_t dm_motor_enable(dm_motor_t *dev)
@@ -278,8 +293,8 @@ bsp_status_t dm_motor_send_mit(dm_motor_t *dev, float pos_rad, float vel_rad_s,
 
     const float sign = dev->cfg.reverse ? -1.0f : 1.0f;
     uint8_t frame[8];
-    if (!dm_motor_pack_mit(&dev->cfg.limits, sign * pos_rad, sign * vel_rad_s,
-                           kp, kd, sign * torque_nm, frame))
+    if (!dm_motor_pack_mit(&dev->cfg.limits, sign * (pos_rad + dev->cfg.zero_offset_rad),
+                           sign * vel_rad_s, kp, kd, sign * torque_nm, frame))
         return BSP_ERR_INVALID_ARG;
 
     return bsp_can_send_raw(dev->cfg.bus, (uint16_t)(dev->cfg.tx_id + (uint16_t)DM_MODE_MIT),
@@ -297,7 +312,7 @@ bsp_status_t dm_motor_send_pos_vel(dm_motor_t *dev, float pos_rad, float vel_rad
         return BSP_ERR_INVALID_ARG;
 
     const float sign = dev->cfg.reverse ? -1.0f : 1.0f;
-    const float p = sign * pos_rad;
+    const float p = sign * (pos_rad + dev->cfg.zero_offset_rad);
     const float v = fabsf(vel_rad_s);
     uint8_t frame[8];
     memcpy(&frame[0], &p, 4u);

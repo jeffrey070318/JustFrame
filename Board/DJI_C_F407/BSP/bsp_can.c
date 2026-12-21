@@ -201,6 +201,14 @@ bsp_status_t bsp_can_send_raw(bsp_can_bus_t bus_id, uint32_t id, const uint8_t *
     return can_submit_frame(&s_buses[bus_id], id, false, data, len, 0u);
 }
 
+bsp_status_t bsp_can_send_ext_raw(bsp_can_bus_t bus_id, uint32_t ext_id, const uint8_t *data, uint8_t len)
+{
+    if (bus_id >= BSP_CAN_BUS_MAX || ext_id > 0x1FFFFFFFu || len == 0u || len > 8u)
+        return BSP_ERR_INVALID_ARG;
+
+    return can_submit_frame(&s_buses[bus_id], ext_id, true, data, len, 0u);
+}
+
 uint32_t bsp_can_tx_free_level(bsp_can_bus_t bus_id)
 {
     if (bus_id >= BSP_CAN_BUS_MAX || s_buses[bus_id].handle == NULL)

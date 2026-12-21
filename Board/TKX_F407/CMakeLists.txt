@@ -13,8 +13,11 @@ set(JF_BOARD_BSP_SOURCES
     BSP/bsp_i2c.c
     BSP/bsp_pwm.c
     BSP/bsp_adc.c
+    BSP/bsp_adc_stream.c
     BSP/bsp_tim.c
     BSP/bsp_usb.c
+    BSP/bsp_flash.c
+    BSP/bsp_encoder.c
 )
 
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE ${JF_BOARD_BSP_SOURCES})

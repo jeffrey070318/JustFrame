@@ -85,3 +85,66 @@ bsp_status_t ws2812_flush(ws2812_t *dev)
         return BSP_ERR_INVALID_ARG;
     return bsp_spi_transmit(dev->spi, dev->tx_buf, dev->tx_len);
 }
+
+void ws2812_hsv_to_rgb(float h_deg, float s, float v,
+                       uint8_t *r_out, uint8_t *g_out, uint8_t *b_out)
+{
+    if (r_out == NULL || g_out == NULL || b_out == NULL)
+        return;
+
+    while (h_deg < 0.0f) h_deg += 360.0f;
+    while (h_deg >= 360.0f) h_deg -= 360.0f;
+    if (s < 0.0f) s = 0.0f;
+    if (s > 1.0f) s = 1.0f;
+    if (v < 0.0f) v = 0.0f;
+    if (v > 1.0f) v = 1.0f;
+
+    const float c = v * s;
+    const float h_sec = h_deg / 60.0f;
+    const int sec = (int)h_sec;
+    const float f = h_sec - (float)sec;
+    const float p = v - c;
+    const float q = v - c * f;
+    const float t = v - c * (1.0f - f);
+
+    float rf = 0.0f, gf = 0.0f, bf = 0.0f;
+    if (sec == 0)      { rf = v; gf = t; bf = p; }
+    else if (sec == 1) { rf = q; gf = v; bf = p; }
+    else if (sec == 2) { rf = p; gf = v; bf = t; }
+    else if (sec == 3) { rf = p; gf = q; bf = v; }
+    else if (sec == 4) { rf = t; gf = p; bf = v; }
+    else               { rf = v; gf = p; bf = q; }
+
+    *r_out = (uint8_t)(rf * 255.0f + 0.5f);
+    *g_out = (uint8_t)(gf * 255.0f + 0.5f);
+    *b_out = (uint8_t)(bf * 255.0f + 0.5f);
+}
+
+ws2812_status_level_t ws2812_arbitrate_status(uint32_t busy_mask, uint32_t warn_mask,
+                                              uint32_t error_mask,
+                                              uint8_t *r_out, uint8_t *g_out, uint8_t *b_out)
+{
+    ws2812_status_level_t lv = WS2812_STATUS_OK;
+    uint8_t r = 0u, g = 40u, b = 0u; /* OK: 绿 */
+
+    if (error_mask != 0u)
+    {
+        lv = WS2812_STATUS_ERROR;
+        r = 60u; g = 0u; b = 0u; /* ERROR: 红 */
+    }
+    else if (warn_mask != 0u)
+    {
+        lv = WS2812_STATUS_WARNING;
+        r = 50u; g = 35u; b = 0u; /* WARNING: 黄 */
+    }
+    else if (busy_mask != 0u)
+    {
+        lv = WS2812_STATUS_BUSY;
+        r = 0u; g = 25u; b = 50u; /* BUSY: 青蓝 */
+    }
+
+    if (r_out != NULL) *r_out = r;
+    if (g_out != NULL) *g_out = g;
+    if (b_out != NULL) *b_out = b;
+    return lv;
+}

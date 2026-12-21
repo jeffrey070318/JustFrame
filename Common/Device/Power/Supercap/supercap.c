@@ -122,3 +122,18 @@ bsp_status_t supercap_send_ctrl(supercap_t *dev, const supercap_tx_frame_t *ctrl
     memcpy(frame, ctrl, sizeof(frame));
     return bsp_can_send(dev->can_dev, frame, 8u, 0u);
 }
+
+bool supercap_parse_xrobot_frame(const uint8_t data[8], supercap_xrobot_state_t *out)
+{
+    if (data == NULL || out == NULL)
+        return false;
+    out->power_limit_w = data[0];
+    const uint16_t cp = (uint16_t)data[1] | ((uint16_t)data[2] << 8);
+    const uint16_t rp = (uint16_t)data[3] | ((uint16_t)data[4] << 8);
+    const uint16_t om = (uint16_t)data[5] | ((uint16_t)data[6] << 8);
+    out->chassis_power_w = (float)cp * 0.01f;
+    out->referee_power_w = (float)rp * 0.01f;
+    out->output_max_w = (float)om * 0.01f;
+    out->cap_ratio = (float)data[7] / 255.0f;
+    return true;
+}

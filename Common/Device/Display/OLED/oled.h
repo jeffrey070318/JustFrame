@@ -36,6 +36,7 @@ typedef struct
     bsp_i2c_bus_t bus;
     uint8_t dev_addr_7bit; /* 0 表示默认 0x3C */
     uint32_t timeout_ms;   /* 0 表示默认 OLED_DEFAULT_TIMEOUT_MS */
+    uint8_t col_offset;    /* 列偏移像素数（SSD1306 填 0，CH1116/SH1106 1.3 寸填 2） */
 } oled_cfg_t;
 
 /* 显存占用 1 KB，建议由调用方以静态存储分配；多从机共享总线须在外部互斥。 */
@@ -43,6 +44,7 @@ typedef struct
 {
     bsp_i2c_dev_t *i2c;
     uint8_t gram[OLED_PAGE_COUNT][OLED_WIDTH];
+    uint8_t col_offset;
     bool initialized;
 } oled_t;
 
@@ -60,6 +62,10 @@ void oled_draw_point(oled_t *dev, int16_t x, int16_t y, oled_pen_t pen);
 
 /* 使用整数 Bresenham 算法绘制从 (x1, y1) 到 (x2, y2) 的线段。 */
 void oled_draw_line(oled_t *dev, uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2, oled_pen_t pen);
+
+/* 绘制矩形与圆形（filled=true 时实心填充）。 */
+void oled_draw_rect(oled_t *dev, int16_t x, int16_t y, uint8_t w, uint8_t h, bool filled, oled_pen_t pen);
+void oled_draw_circle(oled_t *dev, int16_t cx, int16_t cy, uint8_t radius, bool filled, oled_pen_t pen);
 
 /* 在字符网格 (row, col) 绘制 6x12 可见 ASCII 字符（0x20..0x7E）。 */
 void oled_show_char(oled_t *dev, uint8_t row, uint8_t col, char ch);

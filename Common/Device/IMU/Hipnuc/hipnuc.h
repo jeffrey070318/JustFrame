@@ -63,4 +63,8 @@ bsp_status_t hipnuc_init(hipnuc_t *dev, const hipnuc_cfg_t *cfg);
 uint16_t hipnuc_feed_bytes(hipnuc_t *dev, const uint8_t *data, size_t len, uint32_t now_ms);
 void hipnuc_get_state(const hipnuc_t *dev, hipnuc_state_t *out);
 
+/* 解析超核 CANopen TPDO 帧（0x180+id 加速度，0x280+id 角速度，0x380+id 欧拉角，0x480+id 四元数）。 */
+bool hipnuc_can_parse_frame(hipnuc_state_t *state, uint32_t can_id, uint8_t node_id,
+                            const uint8_t data[8], uint32_t now_ms);
+
 #endif

@@ -4,6 +4,7 @@
  */
 
 #include "mspm0_board_internal.h"
+#include "bsp_fault.h"
 
 void HardFault_Handler(void);
 void NMI_Handler(void);
@@ -15,10 +16,13 @@ void TIMG8_IRQHandler(void);
 void TIMG12_IRQHandler(void);
 void SPI0_IRQHandler(void);
 void SPI1_IRQHandler(void);
+void ADC0_IRQHandler(void);
+void ADC1_IRQHandler(void);
 
 void HardFault_Handler(void)
 {
     __disable_irq();
+    bsp_fault_trigger(BSP_FAULT_HARDFAULT, 0u);
     for (;;)
     {
     }
@@ -85,3 +89,5 @@ void TIMG8_IRQHandler(void)  { jf_mspm0_tim_isr(3u); }
 void TIMG12_IRQHandler(void) { jf_mspm0_tim_isr(4u); }
 void SPI0_IRQHandler(void)   { jf_mspm0_spi_isr(BSP_SPI_1); }
 void SPI1_IRQHandler(void)   { jf_mspm0_spi_isr(BSP_SPI_2); }
+void ADC0_IRQHandler(void)   { jf_mspm0_adc_stream_isr(BSP_ADC_1); }
+void ADC1_IRQHandler(void)   { jf_mspm0_adc_stream_isr(BSP_ADC_2); }

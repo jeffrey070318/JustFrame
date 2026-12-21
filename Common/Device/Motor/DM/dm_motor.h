@@ -61,6 +61,7 @@ typedef struct
     dm_motor_mode_t mode;
     dm_motor_limits_t limits;
     float torque_limit_nm;
+    float zero_offset_rad; /* 软零点偏置 [rad]（pos_rad = raw_pos_rad - zero_offset_rad） */
     bool reverse;
     uint32_t daemon_timeout_ms;
     daemon_group_t daemon_group;
@@ -70,6 +71,7 @@ typedef struct
 {
     uint8_t motor_id;
     dm_motor_state_code_t err_state;
+    float raw_pos_rad; /* 已含 reverse 方向、未扣零点偏置的硬件反馈角 [rad] */
     float pos_rad;
     float vel_rad_s;
     float torque_nm;
@@ -103,6 +105,9 @@ bool dm_motor_parse_frame(dm_motor_t *dev, const uint8_t data[8], uint32_t now_m
 
 /* 原子读取最新一致状态快照。 */
 void dm_motor_get_state(const dm_motor_t *dev, dm_motor_state_t *out);
+
+/* 运行期更新软零点偏置 [rad]，反馈 pos_rad 与 MIT/位置指令同步生效。 */
+bsp_status_t dm_motor_set_zero_offset(dm_motor_t *dev, float zero_offset_rad);
 
 /* 模式管理指令：使能、失能、清除故障、保存当前位置为零点。 */
 bsp_status_t dm_motor_enable(dm_motor_t *dev);

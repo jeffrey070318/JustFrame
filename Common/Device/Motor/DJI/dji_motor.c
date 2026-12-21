@@ -126,6 +126,38 @@ static int dji_group_index(uint16_t tx_id)
     return -1;
 }
 
+static int32_t dji_initial_rounds(uint16_t ecd, uint16_t zero_ecd, bool zero_calibrated)
+{
+    if (!zero_calibrated)
+        return 0;
+
+    const int32_t diff = (int32_t)ecd - (int32_t)zero_ecd;
+    if (diff > DJI_ECD_HALF_COUNTS)
+        return -1;
+    if (diff < -DJI_ECD_HALF_COUNTS)
+        return 1;
+    return 0;
+}
+
+static void dji_update_angles(dji_motor_t *dev, uint16_t ecd, int32_t rounds)
+{
+    const float sign = dev->cfg.reverse ? -1.0f : 1.0f;
+    const float inv_gear = 1.0f / ((dev->cfg.gear_ratio > 0.0f) ? dev->cfg.gear_ratio : 1.0f);
+    const uint16_t rel_ecd =
+        (uint16_t)((ecd + DJI_ECD_COUNTS - dev->cfg.zero_ecd) % DJI_ECD_COUNTS);
+    const float rel_rad = ((float)rel_ecd * DJI_TWO_PI) / (float)DJI_ECD_COUNTS;
+    const float rotor_total_rad =
+        ((float)rounds * DJI_TWO_PI) +
+        (((float)((int32_t)ecd - (int32_t)dev->cfg.zero_ecd) * DJI_TWO_PI) /
+         (float)DJI_ECD_COUNTS);
+
+    dev->state.total_rounds = rounds;
+    dev->state.angle_rad = dev->cfg.reverse
+                               ? ((rel_ecd == 0u) ? 0.0f : (DJI_TWO_PI - rel_rad))
+                               : rel_rad;
+    dev->state.total_angle_rad = sign * rotor_total_rad * inv_gear;
+}
+
 static void dji_can_rx_callback(const bsp_can_frame_t *frame, void *ctx)
 {
     dji_motor_t *dev = (dji_motor_t *)ctx;
@@ -147,7 +179,8 @@ void dji_motor_reset_registry(void)
 
 bsp_status_t dji_motor_init(dji_motor_t *dev, const dji_motor_cfg_t *cfg)
 {
-    if (dev == NULL || cfg == NULL || cfg->bus >= BSP_CAN_BUS_MAX)
+    if (dev == NULL || cfg == NULL || cfg->bus >= BSP_CAN_BUS_MAX ||
+        cfg->zero_ecd >= DJI_ECD_COUNTS)
         return BSP_ERR_INVALID_ARG;
 
     uint16_t rx_id = 0u;
@@ -179,6 +212,7 @@ bsp_status_t dji_motor_init(dji_motor_t *dev, const dji_motor_cfg_t *cfg)
     dev->cfg = *cfg;
     if (!isfinite(dev->cfg.gear_ratio) || dev->cfg.gear_ratio <= 0.0f)
         dev->cfg.gear_ratio = 1.0f;
+    dev->zero_calibrated = (cfg->zero_ecd != 0u);
     dev->rx_id = rx_id;
     dev->tx_group_id = tx_group_id;
     dev->tx_slot = tx_slot;
@@ -244,18 +278,15 @@ bool dji_motor_parse_frame(dji_motor_t *dev, const uint8_t data[8], uint32_t now
         else if (delta < -DJI_ECD_HALF_COUNTS)
             rounds++;
     }
-
-    const float rotor_single_rad = ((float)ecd * DJI_TWO_PI) / (float)DJI_ECD_COUNTS;
-    const float rotor_total_rad = ((float)rounds * DJI_TWO_PI) + rotor_single_rad;
+    else
+    {
+        rounds = dji_initial_rounds(ecd, dev->cfg.zero_ecd, dev->zero_calibrated);
+    }
 
     dev->state.raw_ecd = ecd;
     dev->state.raw_rpm = raw_rpm;
     dev->state.raw_current = raw_curr;
-    dev->state.total_rounds = rounds;
-    dev->state.angle_rad = dev->cfg.reverse
-                               ? fmodf(DJI_TWO_PI - rotor_single_rad, DJI_TWO_PI)
-                               : rotor_single_rad;
-    dev->state.total_angle_rad = sign * rotor_total_rad * inv_gear;
+    dji_update_angles(dev, ecd, rounds);
     dev->state.vel_rad_s = sign * (float)raw_rpm * DJI_RPM_TO_RAD_S * inv_gear;
     dev->state.current_a = sign * dji_raw_to_amp(dev->cfg.type, raw_curr);
     dev->state.temp_c = temp_c;
@@ -278,6 +309,23 @@ void dji_motor_get_state(const dji_motor_t *dev, dji_motor_state_t *out)
     DJI_UNLOCK();
 
     out->online = (dev->daemon != NULL) ? daemon_is_online(dev->daemon) : out->valid;
+}
+
+bsp_status_t dji_motor_set_zero_ecd(dji_motor_t *dev, uint16_t zero_ecd)
+{
+    if (dev == NULL || !dev->initialized || zero_ecd >= DJI_ECD_COUNTS)
+        return BSP_ERR_INVALID_ARG;
+
+    DJI_LOCK();
+    dev->cfg.zero_ecd = zero_ecd;
+    dev->zero_calibrated = true;
+    if (dev->state.valid)
+    {
+        const int32_t rounds = dji_initial_rounds(dev->state.raw_ecd, zero_ecd, true);
+        dji_update_angles(dev, dev->state.raw_ecd, rounds);
+    }
+    DJI_UNLOCK();
+    return BSP_OK;
 }
 
 void dji_motor_set_enable(dji_motor_t *dev, bool enable)

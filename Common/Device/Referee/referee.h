@@ -26,10 +26,14 @@ typedef enum
     REFEREE_CMD_ROBOT_STATUS   = 0x0201u,
     REFEREE_CMD_POWER_HEAT     = 0x0202u,
     REFEREE_CMD_ROBOT_POS      = 0x0203u,
+    REFEREE_CMD_ROBOT_BUFF     = 0x0204u,
     REFEREE_CMD_ROBOT_HURT     = 0x0206u,
     REFEREE_CMD_SHOOT_DATA     = 0x0207u,
     REFEREE_CMD_PROJECTILE     = 0x0208u,
-    REFEREE_CMD_INTERACTIVE    = 0x0301u
+    REFEREE_CMD_RFID_STATUS    = 0x0209u,
+    REFEREE_CMD_INTERACTIVE    = 0x0301u,
+    REFEREE_CMD_CUSTOM_CTRL    = 0x0302u,
+    REFEREE_CMD_VTM_REMOTE     = 0x0304u
 } referee_cmd_id_t;
 
 #pragma pack(push, 1)
@@ -99,6 +103,40 @@ typedef struct
     uint16_t remaining_gold;
 } referee_projectile_t;
 
+/* 0x0204 机器人增益数据（6 字节，RM2025 协议）。 */
+typedef struct
+{
+    uint8_t recovery_buff;
+    uint8_t cooling_buff;
+    uint8_t defence_buff;
+    uint8_t vulnerability_buff;
+    uint16_t attack_buff;
+} referee_buff_t;
+
+/* 0x0209 机器人 RFID 状态（4 字节）。 */
+typedef struct
+{
+    uint32_t rfid_bits;
+} referee_rfid_t;
+
+/* 0x0302 自定义控制器交互数据（30 字节）。 */
+typedef struct
+{
+    uint8_t data[30];
+} referee_custom_ctrl_t;
+
+/* 0x0304 图传链路键鼠控制数据（12 字节）。 */
+typedef struct
+{
+    int16_t mouse_x;
+    int16_t mouse_y;
+    int16_t mouse_z;
+    int8_t left_button;
+    int8_t right_button;
+    uint16_t key_bits;
+    uint16_t reserved;
+} referee_vtm_remote_t;
+
 #pragma pack(pop)
 
 /* 可选扩展帧回调：所有通过 CRC16 的合法帧均会通知，便于兵种按需处理自定义交互帧。 */
@@ -114,8 +152,14 @@ typedef struct
     referee_hurt_t hurt;
     referee_shoot_t shoot;
     referee_projectile_t projectile;
+    referee_buff_t buff;
+    referee_rfid_t rfid;
+    referee_custom_ctrl_t custom_ctrl;
+    referee_vtm_remote_t vtm_remote;
     uint32_t robot_status_seq;
     uint32_t power_heat_seq;
+    uint32_t custom_ctrl_seq;
+    uint32_t vtm_remote_seq;
     uint32_t rx_frame_count;
     uint32_t last_rx_ms;
     bool online;
@@ -153,5 +197,15 @@ void referee_get_state(const referee_t *dev, referee_state_t *out);
 /* 通过裁判串口发送已组包数据（供自定义 UI 调度器或车间通信使用）。 */
 bsp_status_t referee_send_raw(referee_t *dev, const uint8_t *data, uint16_t len,
                               bsp_uart_tx_mode_t mode);
+
+/* 打包 0x0301 机器人交互完整帧（含 SOF/CRC8/6B 交互头/载荷/CRC16），返回总帧长，失败返回 0。 */
+uint16_t referee_pack_interactive(uint8_t seq, uint16_t sub_cmd_id,
+                                  uint16_t sender_id, uint16_t receiver_id,
+                                  const uint8_t *payload, uint16_t payload_len,
+                                  uint8_t *out_buf, size_t out_cap);
+
+/* 打包哨兵自主决策 0x0120 交互帧（receiver_id 固定 0x8080）。 */
+uint16_t referee_pack_sentry_decision(uint8_t seq, uint16_t sender_id, uint32_t decision_bits,
+                                      uint8_t *out_buf, size_t out_cap);
 
 #endif

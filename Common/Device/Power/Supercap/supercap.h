@@ -101,4 +101,16 @@ bool supercap_parse_frame(supercap_state_t *out, const uint8_t data[8], uint32_t
 void supercap_get_state(const supercap_t *dev, supercap_state_t *out);
 bsp_status_t supercap_send_ctrl(supercap_t *dev, const supercap_tx_frame_t *ctrl);
 
+/* XRobot 超电 CAN 协议变体状态解析（同 ID 0x051，布局为 u8 limit + u16 chassis_w*100 + u16 ref_w*100 + u16 out_max*100 + u8 cap_pct）。 */
+typedef struct
+{
+    uint8_t power_limit_w;
+    float chassis_power_w;
+    float referee_power_w;
+    float output_max_w;
+    float cap_ratio; /* [0.0 .. 1.0] */
+} supercap_xrobot_state_t;
+
+bool supercap_parse_xrobot_frame(const uint8_t data[8], supercap_xrobot_state_t *out);
+
 #endif

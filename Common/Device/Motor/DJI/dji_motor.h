@@ -36,6 +36,7 @@ typedef struct
     dji_motor_type_t type;
     float gear_ratio;
     bool reverse;
+    uint16_t zero_ecd; /* 软零点原始编码器值 [0..8191]，0 表示默认不偏置 */
     uint32_t daemon_timeout_ms;
     daemon_group_t daemon_group;
 } dji_motor_cfg_t;
@@ -69,6 +70,7 @@ typedef struct
     dji_motor_state_t state;
     int16_t cmd_raw;
     bool enabled;
+    bool zero_calibrated;
     bool initialized;
 } dji_motor_t;
 
@@ -83,6 +85,9 @@ bool dji_motor_parse_frame(dji_motor_t *dev, const uint8_t data[8], uint32_t now
 
 /* 原子读取最新一致状态快照。 */
 void dji_motor_get_state(const dji_motor_t *dev, dji_motor_state_t *out);
+
+/* 运行期更新软零点编码器值 [0..8191]，并同步重算当前单圈与累计角度。 */
+bsp_status_t dji_motor_set_zero_ecd(dji_motor_t *dev, uint16_t zero_ecd);
 
 /* 使能/失能输出；失能态下 cmd_raw 清零且合帧发送强制输出 0。 */
 void dji_motor_set_enable(dji_motor_t *dev, bool enable);

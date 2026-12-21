@@ -37,6 +37,15 @@ bsp_status_t bsp_can_send_raw(bsp_can_bus_t bus, uint32_t id, const uint8_t *dat
     return BSP_ERR_UNSUPPORTED;
 }
 
+bsp_status_t bsp_can_send_ext_raw(bsp_can_bus_t bus, uint32_t ext_id, const uint8_t *data, uint8_t len)
+{
+    (void)bus;
+    (void)ext_id;
+    (void)data;
+    (void)len;
+    return BSP_ERR_UNSUPPORTED;
+}
+
 uint32_t bsp_can_tx_free_level(bsp_can_bus_t bus)
 {
     (void)bus;

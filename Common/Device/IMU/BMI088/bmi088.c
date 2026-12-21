@@ -164,3 +164,70 @@ bsp_status_t bmi088_read(bmi088_t *dev, bmi088_state_t *out)
     out->valid = true;
     return BSP_OK;
 }
+
+void bmi088_to_imu_sample(const bmi088_state_t *st, uint64_t timestamp_us, imu_sample_t *out)
+{
+    if (out == NULL)
+        return;
+    memset(out, 0, sizeof(*out));
+    if (st == NULL)
+        return;
+    memcpy(out->accel_m_s2, st->accel_m_s2, sizeof(out->accel_m_s2));
+    memcpy(out->gyro_rad_s, st->gyro_rad_s, sizeof(out->gyro_rad_s));
+    out->temp_c = st->temp_c;
+    out->timestamp_us = timestamp_us;
+    out->has_attitude = false;
+    out->valid = st->valid;
+}
+
+bool bmi088_temp_ctrl_init(bmi088_temp_ctrl_t *tc, float target_temp_c,
+                           float kp, float ki, float max_duty)
+{
+    if (tc == NULL || max_duty <= 0.0f || max_duty > 1.0f)
+        return false;
+    memset(tc, 0, sizeof(*tc));
+    tc->target_temp_c = (target_temp_c > 0.0f) ? target_temp_c : 40.0f;
+    tc->kp = (kp >= 0.0f) ? kp : 0.15f;
+    tc->ki = (ki >= 0.0f) ? ki : 0.02f;
+    tc->max_duty = max_duty;
+    tc->initialized = true;
+    return true;
+}
+
+bsp_status_t bmi088_temp_ctrl_bind_pwm(bmi088_temp_ctrl_t *tc, const bsp_pwm_cfg_t *pwm_cfg)
+{
+    if (tc == NULL || !tc->initialized || pwm_cfg == NULL)
+        return BSP_ERR_INVALID_ARG;
+    tc->heater_pwm = bsp_pwm_open(pwm_cfg);
+    if (tc->heater_pwm == NULL)
+        return BSP_ERR_IO;
+    return bsp_pwm_set_duty(tc->heater_pwm, 0.0f);
+}
+
+float bmi088_temp_ctrl_step(bmi088_temp_ctrl_t *tc, float temp_c, float dt_s)
+{
+    if (tc == NULL || !tc->initialized || dt_s <= 0.0f)
+        return 0.0f;
+
+    const float err = tc->target_temp_c - temp_c;
+    const float p = tc->kp * err;
+    const float unsat = p + tc->integral;
+    if (!((unsat >= tc->max_duty && err > 0.0f) || (unsat <= 0.0f && err < 0.0f)))
+    {
+        tc->integral += tc->ki * err * dt_s;
+        if (tc->integral < 0.0f)
+            tc->integral = 0.0f;
+        if (tc->integral > tc->max_duty)
+            tc->integral = tc->max_duty;
+    }
+
+    float out = p + tc->integral;
+    if (out < 0.0f)
+        out = 0.0f;
+    if (out > tc->max_duty)
+        out = tc->max_duty;
+
+    if (tc->heater_pwm != NULL)
+        (void)bsp_pwm_set_duty(tc->heater_pwm, out);
+    return out;
+}

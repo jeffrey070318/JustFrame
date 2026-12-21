@@ -93,6 +93,15 @@ bool five_bar_force_to_torque(const five_bar_state_t *state, float f0_n, float t
 bool five_bar_torque_to_force(const five_bar_t *fb, const five_bar_state_t *state,
                               float t1_nm, float t4_nm, float *f0_n_out, float *tp_nm_out);
 
+/* 关节力矩同比饱和缩放：任一关节超出 max_abs_torque_nm 时等比压缩，保持足端力方向不变。 */
+void five_bar_scale_torques(float *t1_nm, float *t4_nm, float max_abs_torque_nm);
+
+/* 计算足端大地法向支持力 Fn [N]：Fn = (F0 + f_passive)*cos(theta) + Tp*sin(theta)/l0 + m_w*(g + az_w)。 */
+float five_bar_ground_normal_force(const five_bar_state_t *state,
+                                   float f0_n, float f_passive_n, float tp_nm,
+                                   float leg_tilt_rad, float wheel_mass_kg,
+                                   float wheel_az_m_s2, float gravity_m_s2);
+
 #ifdef __cplusplus
 }
 #endif
