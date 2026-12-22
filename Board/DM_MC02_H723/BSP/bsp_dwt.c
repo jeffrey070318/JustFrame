@@ -35,6 +35,10 @@ void bsp_dwt_init(uint32_t cpu_freq_mhz)
         return;
 
     CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
+#if defined(__CORTEX_M) && (__CORTEX_M == 7U)
+    /* 按 Cortex-M7 TRM 要求写解锁口令，避免部分硅片修订版下 CYCCNT 写操作被忽略。 */
+    DWT->LAR = 0xC5ACCE55u;
+#endif
     DWT->CYCCNT = 0u;
     DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
 
@@ -95,9 +99,18 @@ void bsp_dwt_delay_us(uint32_t us)
     if (s_cpu_freq_us == 0u || us == 0u)
         return;
 
-    const uint64_t start_us = bsp_dwt_now_us();
-    while ((uint64_t)(bsp_dwt_now_us() - start_us) < (uint64_t)us)
+    /* 分段用纯 32 位 CYCCNT 差值忙等，零关中断引入且不受 480MHz 8.95s 回绕上限限制。 */
+    uint32_t remain = us;
+    while (remain > 0u)
     {
+        const uint32_t chunk_us = (remain > 1000000u) ? 1000000u : remain;
+        const uint32_t target_cycles = chunk_us * s_cpu_freq_us;
+        const uint32_t start = DWT->CYCCNT;
+        while ((uint32_t)(DWT->CYCCNT - start) < target_cycles)
+        {
+        }
+        remain -= chunk_us;
+        (void)dwt_read_cycles64();
     }
 }
 

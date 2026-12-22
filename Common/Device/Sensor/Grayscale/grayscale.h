@@ -11,6 +11,10 @@
 #include "bsp_adc.h"
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define GRAYSCALE_ADC_MAX     4095u
 #define GRAYSCALE_MIN_SPAN    120u
 #define GRAYSCALE_LEVEL_SCALE 1000u /* 归一化黑度量程：0 为白底，1000 为黑线 */
@@ -48,5 +52,10 @@ bool grayscale_read(grayscale_t *dev);
 
 /* 现场黑白校准：黑白差值不足 GRAYSCALE_MIN_SPAN 时拒绝；成功同步更新阈值、极性与参考点。 */
 bool grayscale_calibrate(grayscale_t *dev, uint16_t white_raw, uint16_t black_raw);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

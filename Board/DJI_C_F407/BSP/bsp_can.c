@@ -1,6 +1,6 @@
 /**
  * @file bsp_can.c
- * @brief DJI_C_F407 bxCAN 驱动实现：CAN1(FIFO0) / CAN2(FIFO1) 双路映射、软件掩码路由与总线诊断。
+ * @brief DJI_C_F407 bxCAN 驱动实现：软件有序 TX 队列、邮箱完成中断续发、双路路由与总线诊断。
  */
 
 #include "bsp_can.h"
@@ -9,7 +9,16 @@
 #include <string.h>
 #include "can.h"
 
-#define BSP_CAN_MAX_DEVS 28u
+#define BSP_CAN_MAX_DEVS       28u
+#define BSP_CAN_TX_QUEUE_DEPTH 16u
+
+typedef struct
+{
+    uint32_t id;
+    uint8_t len;
+    bool is_ext;
+    uint8_t data[8];
+} can_tx_item_t;
 
 struct bsp_can_dev
 {
@@ -30,6 +39,10 @@ typedef struct
     uint32_t filter_bank;
     bool started;
     bsp_can_bus_diag_t diag;
+    can_tx_item_t tx_q[BSP_CAN_TX_QUEUE_DEPTH];
+    uint8_t tx_head;
+    uint8_t tx_tail;
+    uint8_t tx_count;
 } can_bus_state_t;
 
 static can_bus_state_t s_buses[BSP_CAN_BUS_MAX] = {
@@ -51,6 +64,36 @@ static int can_bus_from_handle(const CAN_HandleTypeDef *handle)
     return -1;
 }
 
+static bool can_push_hw_tx(CAN_HandleTypeDef *hcan, const can_tx_item_t *item)
+{
+    CAN_TxHeaderTypeDef hdr = {0};
+    hdr.IDE = item->is_ext ? CAN_ID_EXT : CAN_ID_STD;
+    if (item->is_ext)
+        hdr.ExtId = item->id;
+    else
+        hdr.StdId = item->id;
+    hdr.RTR = CAN_RTR_DATA;
+    hdr.DLC = item->len;
+    hdr.TransmitGlobalTime = DISABLE;
+
+    uint32_t mailbox = 0u;
+    uint8_t copy[8] = {0};
+    if (item->len > 0u)
+        memcpy(copy, item->data, item->len);
+    return HAL_CAN_AddTxMessage(hcan, &hdr, copy, &mailbox) == HAL_OK;
+}
+
+static void can_drain_tx_queue_locked(can_bus_state_t *bus)
+{
+    while (bus->tx_count > 0u && HAL_CAN_GetTxMailboxesFreeLevel(bus->handle) > 0u)
+    {
+        if (!can_push_hw_tx(bus->handle, &bus->tx_q[bus->tx_tail]))
+            break;
+        bus->tx_tail = (uint8_t)((bus->tx_tail + 1u) % BSP_CAN_TX_QUEUE_DEPTH);
+        bus->tx_count--;
+    }
+}
+
 bsp_status_t bsp_can_bus_init(bsp_can_bus_t bus_id, bsp_can_mode_t mode)
 {
     if (bus_id >= BSP_CAN_BUS_MAX)
@@ -65,6 +108,10 @@ bsp_status_t bsp_can_bus_init(bsp_can_bus_t bus_id, bsp_can_mode_t mode)
 
     if (bus->started)
         (void)HAL_CAN_Stop(hcan);
+
+    bus->tx_head = 0u;
+    bus->tx_tail = 0u;
+    bus->tx_count = 0u;
 
     /* bxCAN 过滤器全部挂在 CAN1 寄存器空间：CAN1 用 bank 0(FIFO0)，CAN2 用 bank 14(FIFO1)。 */
     CAN_FilterTypeDef flt = {0};
@@ -86,7 +133,7 @@ bsp_status_t bsp_can_bus_init(bsp_can_bus_t bus_id, bsp_can_mode_t mode)
         (bus->rx_fifo == CAN_RX_FIFO0
              ? (CAN_IT_RX_FIFO0_MSG_PENDING | CAN_IT_RX_FIFO0_FULL | CAN_IT_RX_FIFO0_OVERRUN)
              : (CAN_IT_RX_FIFO1_MSG_PENDING | CAN_IT_RX_FIFO1_FULL | CAN_IT_RX_FIFO1_OVERRUN)) |
-        CAN_IT_BUSOFF | CAN_IT_ERROR;
+        CAN_IT_TX_MAILBOX_EMPTY | CAN_IT_BUSOFF | CAN_IT_ERROR;
 
     if (HAL_CAN_Start(hcan) != HAL_OK)
         return BSP_ERR_IO;
@@ -143,45 +190,53 @@ static bsp_status_t can_submit_frame(can_bus_state_t *bus, uint32_t id, bool is_
     if (!bus->started)
         return BSP_ERR_NOT_READY;
 
-    if (HAL_CAN_GetTxMailboxesFreeLevel(bus->handle) == 0u)
+    can_tx_item_t item;
+    item.id = id;
+    item.len = len;
+    item.is_ext = is_ext;
+    if (len > 0u)
+        memcpy(item.data, data, len);
+
+    const uint64_t start_us = (timeout_us > 0u) ? bsp_dwt_now_us() : 0u;
+    for (;;)
     {
+        const uint32_t primask = __get_PRIMASK();
+        __disable_irq();
+
+        can_drain_tx_queue_locked(bus);
+
+        if (bus->tx_count == 0u && HAL_CAN_GetTxMailboxesFreeLevel(bus->handle) > 0u)
+        {
+            const bool ok = can_push_hw_tx(bus->handle, &item);
+            __set_PRIMASK(primask);
+            if (ok)
+                return BSP_OK;
+        }
+        else if (bus->tx_count < BSP_CAN_TX_QUEUE_DEPTH)
+        {
+            bus->tx_q[bus->tx_head] = item;
+            bus->tx_head = (uint8_t)((bus->tx_head + 1u) % BSP_CAN_TX_QUEUE_DEPTH);
+            bus->tx_count++;
+            can_drain_tx_queue_locked(bus);
+            __set_PRIMASK(primask);
+            return BSP_OK;
+        }
+        else
+        {
+            __set_PRIMASK(primask);
+        }
+
         if (timeout_us == 0u)
         {
             bus->diag.tx_drop_count++;
             return BSP_ERR_BUSY;
         }
-        const uint64_t start_us = bsp_dwt_now_us();
-        while (HAL_CAN_GetTxMailboxesFreeLevel(bus->handle) == 0u)
+        if ((uint64_t)(bsp_dwt_now_us() - start_us) >= (uint64_t)timeout_us)
         {
-            if ((uint64_t)(bsp_dwt_now_us() - start_us) >= (uint64_t)timeout_us)
-            {
-                bus->diag.tx_drop_count++;
-                return BSP_ERR_TIMEOUT;
-            }
+            bus->diag.tx_drop_count++;
+            return BSP_ERR_TIMEOUT;
         }
     }
-
-    CAN_TxHeaderTypeDef hdr = {0};
-    hdr.IDE = is_ext ? CAN_ID_EXT : CAN_ID_STD;
-    if (is_ext)
-        hdr.ExtId = id;
-    else
-        hdr.StdId = id;
-    hdr.RTR = CAN_RTR_DATA;
-    hdr.DLC = len;
-    hdr.TransmitGlobalTime = DISABLE;
-
-    uint32_t mailbox = 0u;
-    uint8_t copy[8] = {0};
-    if (len > 0u)
-        memcpy(copy, data, len);
-
-    if (HAL_CAN_AddTxMessage(bus->handle, &hdr, copy, &mailbox) != HAL_OK)
-    {
-        bus->diag.tx_drop_count++;
-        return BSP_ERR_BUSY;
-    }
-    return BSP_OK;
 }
 
 bsp_status_t bsp_can_send(bsp_can_dev_t *dev, const uint8_t *data, uint8_t len,
@@ -213,7 +268,9 @@ uint32_t bsp_can_tx_free_level(bsp_can_bus_t bus_id)
 {
     if (bus_id >= BSP_CAN_BUS_MAX || s_buses[bus_id].handle == NULL)
         return 0u;
-    return HAL_CAN_GetTxMailboxesFreeLevel(s_buses[bus_id].handle);
+    const can_bus_state_t *bus = &s_buses[bus_id];
+    return (uint32_t)(BSP_CAN_TX_QUEUE_DEPTH - bus->tx_count) +
+           HAL_CAN_GetTxMailboxesFreeLevel(bus->handle);
 }
 
 const bsp_can_bus_diag_t *bsp_can_get_bus_diag(bsp_can_bus_t bus_id)
@@ -222,6 +279,22 @@ const bsp_can_bus_diag_t *bsp_can_get_bus_diag(bsp_can_bus_t bus_id)
         return NULL;
     return &s_buses[bus_id].diag;
 }
+
+static void can_on_tx_mailbox_complete(CAN_HandleTypeDef *hcan)
+{
+    const int idx = can_bus_from_handle(hcan);
+    if (idx < 0)
+        return;
+
+    const uint32_t primask = __get_PRIMASK();
+    __disable_irq();
+    can_drain_tx_queue_locked(&s_buses[idx]);
+    __set_PRIMASK(primask);
+}
+
+void HAL_CAN_TxMailbox0CompleteCallback(CAN_HandleTypeDef *hcan) { can_on_tx_mailbox_complete(hcan); }
+void HAL_CAN_TxMailbox1CompleteCallback(CAN_HandleTypeDef *hcan) { can_on_tx_mailbox_complete(hcan); }
+void HAL_CAN_TxMailbox2CompleteCallback(CAN_HandleTypeDef *hcan) { can_on_tx_mailbox_complete(hcan); }
 
 static void can_dispatch_fifo(CAN_HandleTypeDef *hcan, uint32_t fifo)
 {

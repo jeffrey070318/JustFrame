@@ -11,6 +11,10 @@
 #include "bsp_gpio.h"
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     bsp_gpio_pin_t trig_pin;
@@ -36,5 +40,10 @@ bsp_status_t hcsr04_init(hcsr04_t *dev, const hcsr04_cfg_t *cfg);
 bsp_status_t hcsr04_trigger(hcsr04_t *dev);
 
 bool hcsr04_get_distance(const hcsr04_t *dev, float *dist_m_out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

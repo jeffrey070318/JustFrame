@@ -12,6 +12,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define POWER_LIMIT_MAX_MOTORS 8u
 
 typedef struct
@@ -48,5 +52,23 @@ bool power_limit_estimate(const power_motor_model_t *models, const float *curren
 /* 按总功率预算 budget_w 求解统一电流缩放系数 scale ∈ [0, 1]。 */
 power_limit_result_t power_limit_solve(const power_motor_model_t *models, const float *current_a,
                                        const float *speed_rad_s, uint8_t count, float budget_w);
+
+/* 误差权重 + 再生制动负功回收限功求解器：
+ * 负功率电机保留原电流并将回收功率计入可用总池，正功率电机按误差置信度权重（或需求比）独立分配配额并逐机解二次方程反算电流。
+ * err_abs 为各电机转速误差绝对值（为 NULL 时退化为纯需求比例分配）；
+ * conf_low / conf_high 定义混合置信度区间（默认 <=0 时取 [15, 20]）。 */
+power_limit_result_t power_limit_solve_weighted(const power_motor_model_t *models,
+                                                const float *current_a,
+                                                const float *speed_rad_s,
+                                                const float *err_abs,
+                                                uint8_t count,
+                                                float budget_w,
+                                                float conf_low,
+                                                float conf_high);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

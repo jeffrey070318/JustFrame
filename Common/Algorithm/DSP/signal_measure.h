@@ -11,6 +11,10 @@
 #include <stdint.h>
 #include "dsp_window.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define SIG_MEAS_MAX_HARMONICS 8u
 
 typedef enum
@@ -85,5 +89,10 @@ bool sig_meas_analyze_frame(const float *samples, size_t n_fft, float sample_hz,
                             float *scratch_re, float *scratch_im, float *scratch_mag,
                             sig_time_stats_t *time_out, sig_spectrum_stats_t *spec_out,
                             sig_waveform_type_t *wave_out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

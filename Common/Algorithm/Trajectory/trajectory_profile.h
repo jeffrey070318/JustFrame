@@ -8,6 +8,10 @@
 
 #include <stdbool.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* 速度+加速度双约束在线梯形位置跟踪器。 */
 typedef struct
 {
@@ -35,5 +39,10 @@ bool quintic_traj_plan(quintic_traj_t *tr, float p0, float v0, float a0,
 
 void quintic_traj_eval(const quintic_traj_t *tr, float t_s,
                        float *pos_out, float *vel_out, float *acc_out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

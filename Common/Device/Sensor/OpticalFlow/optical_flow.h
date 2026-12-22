@@ -14,6 +14,10 @@
 #include "bsp_uart.h"
 #include "daemon.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define OPTICAL_FLOW_FRAME_LEN 14u
 
 typedef struct
@@ -74,5 +78,10 @@ void optical_flow_set_imu(optical_flow_t *dev, float roll_rad, float pitch_rad, 
 
 uint16_t optical_flow_feed_bytes(optical_flow_t *dev, const uint8_t *data, size_t len);
 void optical_flow_get_state(const optical_flow_t *dev, optical_flow_state_t *out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

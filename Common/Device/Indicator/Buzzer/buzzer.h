@@ -11,6 +11,10 @@
 #include "bsp_pwm.h"
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define BUZZER_LEVEL_COUNT   5u
 #define BUZZER_MAX_NOTE_LEN  32u
 #define BUZZER_MAX_NOTES     32u
@@ -128,5 +132,10 @@ bool buzzer_alarm_play_tune(buzzer_alarm_t *alarm, buzzer_tune_t tune, uint32_t 
 
 /* 查询内置曲目单遍播放总时长（单位 ms）。 */
 uint32_t buzzer_tune_duration_ms(buzzer_tune_t tune);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -9,6 +9,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* 消除 IMU 偏心安装的切向与向心加速度：a_ref = a_imu - alpha x r - omega x (omega x r)。 */
 void observe_lever_accel(const float a_imu[3], const float omega[3], const float alpha[3],
                          const float lever_r_m[3], float a_ref_out[3]);
@@ -63,5 +67,10 @@ typedef struct
 
 bool observe_contact_init(observe_contact_t *oc, const observe_contact_cfg_t *cfg, bool init_contact);
 bool observe_contact_update(observe_contact_t *oc, float fn_n, uint32_t dt_ms);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

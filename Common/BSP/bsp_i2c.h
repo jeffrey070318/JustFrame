@@ -10,6 +10,10 @@
 #include <stdint.h>
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef enum
 {
     BSP_I2C_1 = 1,
@@ -51,5 +55,10 @@ bsp_status_t bsp_i2c_mem_write(bsp_i2c_dev_t *dev, uint16_t mem_addr, bool mem_a
                                const uint8_t *data, uint16_t len);
 bsp_status_t bsp_i2c_mem_read(bsp_i2c_dev_t *dev, uint16_t mem_addr, bool mem_addr_16bit,
                               uint8_t *data, uint16_t len);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

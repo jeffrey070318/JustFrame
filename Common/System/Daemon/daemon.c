@@ -24,6 +24,7 @@ struct daemon_dev
     uint32_t timeout_ms;
     uint32_t grace_deadline_ms;
     volatile uint32_t last_feed_ms;
+    volatile uint32_t feed_seq;
     volatile uint8_t ever_fed;
     volatile uint8_t online;
     daemon_group_t group;
@@ -115,6 +116,7 @@ void daemon_feed(daemon_dev_t *dev)
     const uint32_t now_ms = daemon_now_ms();
     __atomic_store_n(&dev->last_feed_ms, now_ms, __ATOMIC_RELEASE);
     __atomic_store_n(&dev->ever_fed, 1u, __ATOMIC_RELEASE);
+    __atomic_add_fetch(&dev->feed_seq, 1u, __ATOMIC_ACQ_REL);
     __atomic_store_n(&dev->online, 1u, __ATOMIC_RELEASE);
 }
 
@@ -129,16 +131,23 @@ void daemon_poll(void)
     for (uint8_t i = 0u; i < count; ++i)
     {
         struct daemon_dev *dev = &s_pool[i];
+        const uint32_t seq_before = __atomic_load_n(&dev->feed_seq, __ATOMIC_ACQUIRE);
         const bool was_online = (__atomic_load_n(&dev->online, __ATOMIC_ACQUIRE) != 0u);
         const bool now_online = daemon_eval_online_at(dev, now_ms);
 
-        __atomic_store_n(&dev->online, now_online ? 1u : 0u, __ATOMIC_RELEASE);
-
-        if (!now_online && dev->offline_cb != NULL)
+        if (now_online)
         {
-            if (was_online || dev->repeat_offline_cb)
-                dev->offline_cb(dev->ctx);
+            __atomic_store_n(&dev->online, 1u, __ATOMIC_RELEASE);
+            continue;
         }
+
+        /* 若判定期间发生 ISR 喂狗（feed_seq 变化），放弃离线覆写，避免瞬时误报掉线。 */
+        if (__atomic_load_n(&dev->feed_seq, __ATOMIC_ACQUIRE) != seq_before)
+            continue;
+
+        __atomic_store_n(&dev->online, 0u, __ATOMIC_RELEASE);
+        if (dev->offline_cb != NULL && (was_online || dev->repeat_offline_cb))
+            dev->offline_cb(dev->ctx);
     }
 }
 

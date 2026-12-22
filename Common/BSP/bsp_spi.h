@@ -11,6 +11,10 @@
 #include "bsp_gpio.h"
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef enum
 {
     BSP_SPI_1 = 1,
@@ -53,5 +57,10 @@ bsp_status_t bsp_spi_set_mode(bsp_spi_dev_t *dev, bsp_spi_xfer_mode_t mode);
 bsp_status_t bsp_spi_transmit(bsp_spi_dev_t *dev, const uint8_t *tx, uint16_t len);
 bsp_status_t bsp_spi_receive(bsp_spi_dev_t *dev, uint8_t *rx, uint16_t len);
 bsp_status_t bsp_spi_transceive(bsp_spi_dev_t *dev, const uint8_t *tx, uint8_t *rx, uint16_t len);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

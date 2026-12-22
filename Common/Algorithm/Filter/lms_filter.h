@@ -9,6 +9,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     float mu;         /* 步长因子：NLMS 推荐 (0, 1.0]，标准 LMS 需按输入功率缩放 */
@@ -38,5 +42,10 @@ void lms_filter_reset(lms_filter_t *f);
 
 /* 单拍更新：x 为参考输入，desired 为期望/主通道信号；返回误差 e = desired - y，y_out 可为 NULL。 */
 float lms_filter_update(lms_filter_t *f, float x, float desired, float *y_out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

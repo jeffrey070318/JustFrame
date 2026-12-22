@@ -9,6 +9,10 @@
 #include <stdint.h>
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* 不透明 PWM 通道句柄，由板级静态池分配。 */
 typedef struct bsp_pwm_dev bsp_pwm_dev_t;
 
@@ -33,5 +37,10 @@ bsp_status_t bsp_pwm_set_duty(bsp_pwm_dev_t *dev, float duty_ratio);
 /* 设置周期（单位 s，> 0）或频率（单位 Hz，> 0）；内部按定时器时钟自动重算最优预分频与 ARR。 */
 bsp_status_t bsp_pwm_set_period_s(bsp_pwm_dev_t *dev, float period_s);
 bsp_status_t bsp_pwm_set_freq_hz(bsp_pwm_dev_t *dev, float freq_hz);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -12,6 +12,10 @@
 #include "bsp_status.h"
 #include "bsp_uart.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     uint32_t tx_frames;
@@ -46,5 +50,10 @@ bsp_status_t bsp_rs485_send(bsp_rs485_t *dev, const uint8_t *data, uint16_t len)
 
 /* 获取只读收发诊断计数。 */
 const bsp_rs485_diag_t *bsp_rs485_get_diag(const bsp_rs485_t *dev);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

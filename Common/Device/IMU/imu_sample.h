@@ -9,6 +9,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     float accel_m_s2[3];
@@ -20,5 +24,10 @@ typedef struct
     bool has_attitude;
     bool valid;
 } imu_sample_t;
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

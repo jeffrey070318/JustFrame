@@ -11,6 +11,10 @@
 #include <stdint.h>
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* 当前板卡预留给参数存储的片内 Flash 几何属性。 */
 typedef struct
 {
@@ -32,5 +36,10 @@ bsp_status_t bsp_flash_write(uint32_t offset, const uint8_t *data, size_t len);
 
 /* 从存储区偏移 offset 处读取 len 字节到 out_buf。 */
 bsp_status_t bsp_flash_read(uint32_t offset, uint8_t *out_buf, size_t len);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

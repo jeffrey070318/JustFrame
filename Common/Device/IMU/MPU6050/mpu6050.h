@@ -11,6 +11,10 @@
 #include "bsp_i2c.h"
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define MPU6050_DEFAULT_ADDR 0x68u
 #define MPU6050_WHO_AM_I     0x68u
 
@@ -41,5 +45,10 @@ typedef struct
 bsp_status_t mpu6050_init(mpu6050_t *dev, const mpu6050_cfg_t *cfg);
 bsp_status_t mpu6050_read(mpu6050_t *dev);
 void mpu6050_parse_raw14(const uint8_t raw14[14], const float gyro_bias[3], mpu6050_state_t *out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

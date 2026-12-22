@@ -9,6 +9,10 @@
 #include <stdint.h>
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* 定时器周期更新回调，在定时器中断上下文执行，禁止阻塞与动态内存分配。 */
 typedef void (*bsp_tim_cb_t)(void *ctx);
 
@@ -17,5 +21,10 @@ bsp_status_t bsp_tim_start_it(uint8_t timer_id, uint32_t freq_hz, bsp_tim_cb_t c
 
 /* 停止指定定时器周期中断并解绑回调。 */
 bsp_status_t bsp_tim_stop_it(uint8_t timer_id);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

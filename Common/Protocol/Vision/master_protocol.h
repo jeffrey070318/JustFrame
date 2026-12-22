@@ -10,6 +10,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define MASTER_PROTO_SOF_0      0xA5u
 #define MASTER_PROTO_SOF_1      0x00u
 #define MASTER_PROTO_MAX_PAYLOAD 96u
@@ -38,5 +42,10 @@ uint16_t master_proto_pack(uint8_t cmd_id, const uint8_t *payload, uint8_t paylo
 
 /* 逐字节流式解析；返回 true 时 out_frame 含一帧完整校验通过的数据。 */
 bool master_parser_feed_byte(master_parser_t *p, uint8_t byte, master_frame_t *out_frame);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

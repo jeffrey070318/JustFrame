@@ -8,6 +8,10 @@
 
 #include <stdbool.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     float k_pos;            /* LQR 位置反馈增益 [N·m/rad] */
@@ -47,5 +51,10 @@ float lqr_eso_axis_step(lqr_eso_axis_t *ctrl,
                         float pos_ref_rad, float vel_ref_rad_s, float acc_ref_rad_s2,
                         float pos_meas_rad, float vel_meas_rad_s, float rel_vel_rad_s,
                         float dt_s);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

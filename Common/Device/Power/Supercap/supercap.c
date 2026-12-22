@@ -131,9 +131,9 @@ bool supercap_parse_xrobot_frame(const uint8_t data[8], supercap_xrobot_state_t 
     const uint16_t cp = (uint16_t)data[1] | ((uint16_t)data[2] << 8);
     const uint16_t rp = (uint16_t)data[3] | ((uint16_t)data[4] << 8);
     const uint16_t om = (uint16_t)data[5] | ((uint16_t)data[6] << 8);
-    out->chassis_power_w = (float)cp * 0.01f;
-    out->referee_power_w = (float)rp * 0.01f;
-    out->output_max_w = (float)om * 0.01f;
+    out->chassis_power_w = ((float)cp - 16384.0f) / 64.0f;
+    out->referee_power_w = ((float)rp - 16384.0f) / 64.0f;
+    out->output_max_w = (float)om;
     out->cap_ratio = (float)data[7] / 255.0f;
     return true;
 }

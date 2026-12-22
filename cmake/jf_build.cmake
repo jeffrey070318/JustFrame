@@ -14,7 +14,7 @@ function(jf_sync_clangd_config)
 
     # 关闭 include-cleaner 误报：FreeRTOS.h 前置包含、board_cfg.h 宏别名与 CubeMX 聚合头均会触发假阳性
     set(_jf_clangd_content
-        "# 由 CMake 配置自动生成，请勿手工提交\nCompileFlags:\n  CompilationDatabase: ${_jf_active_cdb}\nDiagnostics:\n  UnusedIncludes: None\n"
+        "# 由 CMake 配置自动生成，请勿手工提交\nCompileFlags:\n  CompilationDatabase: ${_jf_active_cdb}\nDiagnostics:\n  UnusedIncludes: None\n  ClangTidy:\n    Add:\n      - bugprone-*\n      - clang-analyzer-*\n    Remove:\n      - bugprone-easily-swappable-parameters\n      - bugprone-branch-clone\n      - bugprone-narrowing-conversions\n      - bugprone-implicit-widening-of-multiplication-result\n      - bugprone-reserved-identifier\n"
     )
 
     file(GLOB _jf_cdb_files LIST_DIRECTORIES FALSE
@@ -196,6 +196,25 @@ function(jf_configure_firmware_outputs target_name output_name)
         set(_jf_size_cmd COMMAND ${CMAKE_SIZE} $<TARGET_FILE:${target_name}>)
     else()
         set(_jf_size_cmd)
+    endif()
+
+    # 裁剪调试与断言中的绝对源码路径前缀，并按分层优化策略在 Debug 下对底层库启用 -O2 保持实时性
+    foreach(_jf_opt_target IN ITEMS ${target_name} jf_common STM32_Drivers FreeRTOS USB_Device_Library)
+        if(TARGET ${_jf_opt_target})
+            target_compile_options(${_jf_opt_target} PRIVATE
+                $<$<COMPILE_LANGUAGE:C,CXX>:-fmacro-prefix-map=${CMAKE_SOURCE_DIR}=.>
+            )
+        endif()
+    endforeach()
+
+    if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+        foreach(_jf_fast_lib IN ITEMS STM32_Drivers FreeRTOS USB_Device_Library)
+            if(TARGET ${_jf_fast_lib})
+                target_compile_options(${_jf_fast_lib} PRIVATE
+                    $<$<COMPILE_LANGUAGE:C,CXX>:-O2>
+                )
+            endif()
+        endforeach()
     endif()
 
     if(DEFINED CMAKE_OBJCOPY AND NOT CMAKE_OBJCOPY STREQUAL "")

@@ -13,6 +13,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define LESO_MAX_STATES 10u
 #define LESO_MAX_INPUTS 4u
 
@@ -58,5 +62,10 @@ leso_status_t leso_reset(leso_t *obs, const float initial[LESO_MAX_STATES]);
 leso_status_t leso_update(leso_t *obs, const float measurement[LESO_MAX_STATES],
                           const float applied[LESO_MAX_INPUTS], float dt_s,
                           bool enabled, leso_out_t *out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

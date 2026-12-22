@@ -9,6 +9,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define OLS_MAX_ORDER 32u
 
 typedef struct
@@ -32,5 +36,10 @@ bool ols_update(ols_t *ols, float dt_s, float sample);
 
 float ols_derivative(const ols_t *ols);
 float ols_smooth(const ols_t *ols);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -12,6 +12,10 @@
 #include "bsp_status.h"
 #include "daemon.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define JY901S_DEFAULT_ADDR 0x50u
 
 typedef struct
@@ -45,5 +49,10 @@ typedef struct
 bsp_status_t jy901s_init(jy901s_t *dev, const jy901s_cfg_t *cfg);
 bsp_status_t jy901s_read(jy901s_t *dev);
 void jy901s_parse_block24(const uint8_t raw24[24], jy901s_state_t *out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

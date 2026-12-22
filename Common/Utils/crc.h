@@ -9,6 +9,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* CRC-8/MAXIM（多项式 0x31 反射 0x8C，初值 0x00），支持流式更新。 */
 uint8_t crc8_maxim_update(uint8_t init, const uint8_t *data, size_t len);
 uint8_t crc8_maxim(const uint8_t *data, size_t len);
@@ -34,5 +38,10 @@ uint32_t crc32_ieee(const uint8_t *data, size_t len);
 /* 字节累加和低 8 位与逐字节异或校验。 */
 uint8_t checksum_sum8(const uint8_t *data, size_t len);
 uint8_t checksum_xor8(const uint8_t *data, size_t len);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

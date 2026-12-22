@@ -12,6 +12,10 @@
 #include "bsp_spi.h"
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef enum
 {
     AD9833_WAVE_SINE = 0u,
@@ -39,5 +43,10 @@ uint16_t ad9833_calc_phase_word(float phase_deg);
 
 bsp_status_t ad9833_init(ad9833_t *dev, const ad9833_cfg_t *cfg);
 bsp_status_t ad9833_set_output(ad9833_t *dev, ad9833_wave_t wave, double freq_hz, float phase_deg);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

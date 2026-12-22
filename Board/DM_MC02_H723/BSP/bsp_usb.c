@@ -28,10 +28,22 @@ bsp_status_t bsp_usb_init(const bsp_usb_cfg_t *cfg)
 {
     if (cfg == NULL)
         return BSP_ERR_INVALID_ARG;
+
+    const uint32_t primask = __get_PRIMASK();
+    __disable_irq();
     s_usb_cfg = *cfg;
-    (void)usb_rx_bridge;
-    (void)usb_tx_bridge;
+    __set_PRIMASK(primask);
     return BSP_OK;
+}
+
+void jf_board_usb_rx_cb(const uint8_t *buf, uint32_t len)
+{
+    usb_rx_bridge(buf, len);
+}
+
+void jf_board_usb_tx_done_cb(void)
+{
+    usb_tx_bridge();
 }
 
 bool bsp_usb_is_ready(void)

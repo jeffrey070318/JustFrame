@@ -9,6 +9,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define RLS_MAX_DIM 6u
 
 typedef struct
@@ -42,5 +46,10 @@ void rls_reset(rls_t *rls, const float *theta_init);
 bool rls_update(rls_t *rls, const float *phi, float y);
 
 float rls_predict(const rls_t *rls, const float *phi);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

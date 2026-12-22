@@ -13,6 +13,10 @@
 #include "bsp_uart.h"
 #include "daemon.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define LPMS_SYNC_BYTE      0x3Au
 #define LPMS_TAIL_0         0x0Du
 #define LPMS_TAIL_1         0x0Au
@@ -61,5 +65,10 @@ uint16_t lpms_build_packet(uint16_t device_id, uint16_t cmd, const uint8_t *payl
 bsp_status_t lpms_init(lpms_t *dev, const lpms_cfg_t *cfg);
 uint16_t lpms_feed_bytes(lpms_t *dev, const uint8_t *data, size_t len, uint32_t now_ms);
 void lpms_get_state(const lpms_t *dev, lpms_state_t *out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -12,6 +12,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define KALMAN_MAX_DIM 6u
 
 typedef struct
@@ -37,5 +41,10 @@ bool kalman_predict(kalman_t *kf, const float *u);
 
 /* 量测更新步：奇异创新协方差或非有限值时返回 false 且不污染原状态。 */
 bool kalman_correct(kalman_t *kf, const float *z);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -12,6 +12,10 @@
 #include "bsp_status.h"
 #include "bsp_uart.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     uint8_t page_id;
@@ -42,5 +46,10 @@ bsp_status_t tjc_hmi_add_wave(tjc_hmi_t *hmi, uint8_t comp_id, uint8_t ch, uint8
 
 /* 流式喂入串口字节，解析 7 字节 0x65 page comp event FF FF FF 触摸事件，返回解析事件数。 */
 uint16_t tjc_hmi_feed_bytes(tjc_hmi_t *hmi, const uint8_t *data, size_t len);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

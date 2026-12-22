@@ -16,8 +16,17 @@
 #include "stm32f1xx_hal.h"
 #elif defined(__MSPM0G3507__)
 #include "ti_msp_dl_config.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 #else
 #error "未识别目标平台：请在板卡构建中定义具体 MCU 宏，或开启 JF_HOST_TEST"
+#endif
+
+
+#ifdef __cplusplus
+}
 #endif
 
 #endif

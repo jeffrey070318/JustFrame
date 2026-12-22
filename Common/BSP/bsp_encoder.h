@@ -10,6 +10,10 @@
 #include <stdint.h>
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct bsp_encoder_dev bsp_encoder_dev_t;
 
 /* timer_id 为物理定时器序号（如 2 表示 TIM2）；invert 为 true 时对计数方向取反。 */
@@ -30,5 +34,10 @@ bsp_status_t bsp_encoder_read_total(bsp_encoder_dev_t *dev, int64_t *total_out);
 
 /* 清零累计脉冲数并同步当前硬件计数基准。 */
 bsp_status_t bsp_encoder_reset(bsp_encoder_dev_t *dev);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

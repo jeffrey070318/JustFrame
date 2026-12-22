@@ -12,6 +12,10 @@
 #include "bsp_status.h"
 #include "daemon.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* TFmini Plus 默认 7 位 I2C 地址、超时（ms）与标准 9 字节 mm 帧常量 */
 #define TFMINI_PLUS_DEFAULT_ADDR       0x10u
 #define TFMINI_PLUS_DEFAULT_TIMEOUT_MS 20u
@@ -65,5 +69,10 @@ void tfmini_plus_get_state(const tfmini_plus_t *dev, tfmini_plus_state_t *out);
 
 /* 返回最近有效测距值（单位 mm）；未初始化或无效时返回 -1.0f。 */
 float tfmini_plus_get_distance_mm(const tfmini_plus_t *dev);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

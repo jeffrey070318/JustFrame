@@ -16,6 +16,10 @@
 #include "bsp_status.h"
 #include "daemon.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* 灵足私有协议 29 位扩展帧通信类型码（位于 ExtId[28:24]）。 */
 #define LZ_TYPE_GET_ID         0x00u
 #define LZ_TYPE_MOTION_CTRL    0x01u
@@ -225,5 +229,10 @@ bool lz_motor_parse_frame(lz_motor_t *m, uint32_t can_id, bool is_ext,
 /* 原子读取最新一致状态与单参数快照。 */
 void lz_motor_get_state(const lz_motor_t *m, lz_motor_state_t *out);
 void lz_motor_get_params(const lz_motor_t *m, lz_motor_params_t *out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

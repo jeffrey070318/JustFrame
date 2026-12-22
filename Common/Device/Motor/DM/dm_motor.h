@@ -15,6 +15,10 @@
 #include "bsp_status.h"
 #include "daemon.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* 控制模式对应的 CAN ID 偏移（发送 ID = tx_id + mode）。 */
 typedef enum
 {
@@ -125,5 +129,10 @@ bsp_status_t dm_motor_send_mit(dm_motor_t *dev, float pos_rad, float vel_rad_s,
 bsp_status_t dm_motor_send_torque(dm_motor_t *dev, float torque_nm);
 bsp_status_t dm_motor_send_pos_vel(dm_motor_t *dev, float pos_rad, float vel_rad_s);
 bsp_status_t dm_motor_send_vel(dm_motor_t *dev, float vel_rad_s);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

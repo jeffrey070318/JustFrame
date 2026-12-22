@@ -8,6 +8,10 @@
 
 #include <stddef.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* DMA 发送前清理 [addr, addr + size) 覆盖的缓存行，使内存数据对 DMA 可见。 */
 void bsp_dcache_clean(const void *addr, size_t size);
 
@@ -16,5 +20,10 @@ void bsp_dcache_invalidate(void *addr, size_t size);
 
 /* DMA 接收启动前清理并失效缓存行，防止 Write-Back 脏行在 DMA 写入期间意外回写。 */
 void bsp_dcache_clean_invalidate(void *addr, size_t size);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

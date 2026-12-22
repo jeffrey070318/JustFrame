@@ -13,6 +13,10 @@
 #include "bsp_uart.h"
 #include "daemon.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define WIT_FRAME_LEN 11u
 
 typedef struct
@@ -48,5 +52,10 @@ typedef struct
 bsp_status_t wit_imu_init(wit_imu_t *dev, const wit_imu_cfg_t *cfg);
 uint16_t wit_imu_feed_bytes(wit_imu_t *dev, const uint8_t *data, size_t len);
 void wit_imu_get_state(const wit_imu_t *dev, wit_imu_state_t *out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

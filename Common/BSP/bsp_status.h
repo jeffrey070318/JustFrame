@@ -6,6 +6,10 @@
 #ifndef BSP_STATUS_H
 #define BSP_STATUS_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef enum
 {
     BSP_OK = 0,
@@ -17,5 +21,10 @@ typedef enum
     BSP_ERR_IO = -6,
     BSP_ERR_NOT_READY = -7
 } bsp_status_t;
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -10,6 +10,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef enum
 {
     FIR_WIN_RECT = 0u,
@@ -51,5 +55,10 @@ bool fir_design_bpf(float *coeffs_out, uint16_t num_taps, float sample_hz,
 /* 窗函数法设计带阻 FIR 系数（要求 num_taps >= 3 且为奇数），直流增益归一化为 1。 */
 bool fir_design_bsf(float *coeffs_out, uint16_t num_taps, float sample_hz,
                     float low_hz, float high_hz, fir_window_t win);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

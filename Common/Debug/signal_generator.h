@@ -9,6 +9,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef enum
 {
     SIG_GEN_STEP = 0u,
@@ -46,5 +50,10 @@ float sig_gen_step(sig_gen_t *sg, float dt_s);
 
 /* 直接计算给定时刻 t_s [s] 的波形值（无状态）。 */
 float sig_gen_eval(const sig_gen_cfg_t *cfg, float t_s);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

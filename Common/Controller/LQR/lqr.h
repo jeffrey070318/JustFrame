@@ -9,6 +9,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define LQR_MAX_STATES 10u
 #define LQR_MAX_INPUTS 4u
 
@@ -43,5 +47,10 @@ bool lqr_interp_2d(const float *grid_x, uint8_t nx_grid,
                    const float *grid_y, uint8_t ny_grid,
                    const float *table, uint8_t stride,
                    float qx, float qy, float *out_gain);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

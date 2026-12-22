@@ -9,6 +9,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #ifndef SCHEDULER_MAX_TASKS
 #define SCHEDULER_MAX_TASKS 16u
 #endif
@@ -52,5 +56,10 @@ bool scheduler_set_enabled(scheduler_t *sched, uint8_t task_idx, bool enabled);
 uint8_t scheduler_poll(scheduler_t *sched);
 
 const scheduler_task_t *scheduler_get_task(const scheduler_t *sched, uint8_t task_idx);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

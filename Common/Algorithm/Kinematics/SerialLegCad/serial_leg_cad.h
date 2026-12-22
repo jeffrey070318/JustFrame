@@ -11,6 +11,10 @@
 
 #include <stdbool.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     float l1_m;      /* 大腿长度 [m]，须 > 0 */
@@ -56,5 +60,10 @@ bool serial_leg_torque_to_force(const serial_leg_state_t *st, float tau1_nm, flo
 bool serial_leg_circle_intersect(float x1, float y1, float r1,
                                  float x2, float y2, float r2,
                                  bool left_branch, float *xo, float *yo);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

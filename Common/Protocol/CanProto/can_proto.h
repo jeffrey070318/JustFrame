@@ -13,6 +13,10 @@
 #include "bsp_status.h"
 #include "daemon.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define CAN_PROTO_MAX_PAYLOAD 60u
 
 typedef void (*can_proto_rx_cb_t)(const uint8_t *payload, uint8_t len, void *ctx);
@@ -63,5 +67,10 @@ bool can_proto_is_online(const can_proto_t *proto);
 /* 高频 7 字节单帧快捷打包与校验（第 8 字节存放 CRC8/DJI）。 */
 void can_proto_pack_fast7(const uint8_t payload7[7], uint8_t out_frame8[8]);
 bool can_proto_unpack_fast7(const uint8_t frame8[8], uint8_t out_payload7[7]);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

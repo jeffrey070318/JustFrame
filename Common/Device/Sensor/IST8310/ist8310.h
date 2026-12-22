@@ -12,6 +12,10 @@
 #include "bsp_i2c.h"
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define IST8310_I2C_ADDR 0x0Eu
 #define IST8310_WHO_AM_I 0x10u
 
@@ -41,5 +45,10 @@ typedef struct
 bsp_status_t ist8310_init(ist8310_t *dev, const ist8310_cfg_t *cfg);
 bsp_status_t ist8310_read(ist8310_t *dev);
 void ist8310_parse_raw(const uint8_t raw6[6], float mag_ut_out[3]);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -50,8 +50,11 @@ bsp_status_t vofa_send_justfloat_uart(bsp_uart_dev_t *uart, const float *channel
 {
     if (uart == NULL)
         return BSP_ERR_INVALID_ARG;
+    if (mode != BSP_UART_TX_BLOCKING && !bsp_uart_is_tx_ready(uart))
+        return BSP_ERR_BUSY;
 
-    static uint8_t s_tx_buf[VOFA_MAX_CHANNELS * 4u + 4u] __attribute__((aligned(32)));
+    static uint8_t s_tx_buf[((VOFA_MAX_CHANNELS * 4u + 4u) + 31u) & ~31u]
+        __attribute__((aligned(32)));
     const uint16_t len = vofa_pack_justfloat(channels, ch_count, s_tx_buf, sizeof(s_tx_buf));
     if (len == 0u)
         return BSP_ERR_INVALID_ARG;

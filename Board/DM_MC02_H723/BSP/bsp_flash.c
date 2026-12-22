@@ -4,6 +4,7 @@
  */
 
 #include "bsp_flash.h"
+#include "bsp_dcache.h"
 #include "main.h"
 #include <string.h>
 
@@ -42,6 +43,11 @@ bsp_status_t bsp_flash_erase_sector(uint8_t sector_idx)
     HAL_FLASH_Unlock();
     const HAL_StatusTypeDef st = HAL_FLASHEx_Erase(&erase, &sector_err);
     HAL_FLASH_Lock();
+    if (st == HAL_OK)
+    {
+        const uint32_t addr = H7_FLASH_BASE_ADDR + (uint32_t)sector_idx * H7_FLASH_SECTOR_SIZE;
+        bsp_dcache_invalidate((void *)(uintptr_t)addr, H7_FLASH_SECTOR_SIZE);
+    }
     return (st == HAL_OK) ? BSP_OK : BSP_ERR_IO;
 }
 
@@ -66,6 +72,7 @@ bsp_status_t bsp_flash_write(uint32_t offset, const uint8_t *data, size_t len)
         }
     }
     HAL_FLASH_Lock();
+    bsp_dcache_invalidate((void *)(uintptr_t)(H7_FLASH_BASE_ADDR + offset), len);
     return ret;
 }
 

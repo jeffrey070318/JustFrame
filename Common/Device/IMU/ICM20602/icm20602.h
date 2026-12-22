@@ -12,6 +12,10 @@
 #include "bsp_spi.h"
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define ICM20602_WHO_AM_I 0x12u
 
 typedef struct
@@ -40,5 +44,10 @@ typedef struct
 bsp_status_t icm20602_init(icm20602_t *dev, const icm20602_cfg_t *cfg);
 bsp_status_t icm20602_read(icm20602_t *dev);
 void icm20602_parse_raw14(const uint8_t raw14[14], const float gyro_bias[3], icm20602_state_t *out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

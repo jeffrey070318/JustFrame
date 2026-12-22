@@ -12,6 +12,10 @@
 #include "bsp_status.h"
 #include "daemon.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     uint8_t motor_id;
@@ -49,5 +53,10 @@ bsp_status_t ht04_send_mit(ht04_motor_t *m, float pos_rad, float vel_rad_s,
                            float kp, float kd, float torque_nm);
 bool ht04_parse_frame(ht04_motor_t *m, const uint8_t data[6]);
 void ht04_get_state(const ht04_motor_t *m, ht04_state_t *out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

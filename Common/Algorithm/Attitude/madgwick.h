@@ -8,6 +8,10 @@
 
 #include <stdbool.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     float beta;         /* 梯度下降步长增益（典型值 0.05 .. 0.2） */
@@ -20,5 +24,10 @@ bool madgwick_init(madgwick_t *m, float beta);
 void madgwick_reset(madgwick_t *m);
 bool madgwick_update_imu(madgwick_t *m, const float gyro_rad_s[3],
                          const float accel_m_s2[3], float dt_s);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

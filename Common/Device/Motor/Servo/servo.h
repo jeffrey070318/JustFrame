@@ -13,6 +13,10 @@
 #include "bsp_status.h"
 #include "bsp_uart.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef enum
 {
     SERVO_MODE_PWM_POS = 0u, /* 位置型 PWM 舵机（默认 50 Hz，500..2500 us 映射 0..max_angle_deg） */
@@ -60,5 +64,10 @@ uint16_t servo_bus_pack_move(uint8_t id, uint16_t pos_0_1000, uint16_t time_ms,
 uint16_t servo_bus_pack_unload(uint8_t id, uint8_t *out_buf, size_t out_cap);
 uint16_t servo_bus_pack_read_pos(uint8_t id, uint8_t *out_buf, size_t out_cap);
 bool servo_bus_parse_pos_resp(const uint8_t *frame, size_t len, uint8_t expected_id, uint16_t *pos_out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

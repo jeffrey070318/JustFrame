@@ -13,6 +13,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     uint8_t lfsr;        /* 7 位 LFSR（多项式 x^7 + x^6 + 1） */
@@ -53,5 +57,10 @@ float prbs_gen_step(prbs_gen_t *gen);
 void isid_init(isid_estimator_t *est, float coulomb_vel_eps);
 bool isid_add_sample(isid_estimator_t *est, float tau_nm, float omega_rad_s, float dt_s);
 bool isid_solve(const isid_estimator_t *est, isid_result_t *out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

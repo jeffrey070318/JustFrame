@@ -187,6 +187,7 @@ bool cli_init(cli_t *cli, cli_write_fn_t write_fn, void *write_ctx, bool echo)
     cli->write_fn = write_fn;
     cli->write_ctx = write_ctx;
     cli->echo = echo;
+    (void)ring_buffer_init(&cli->rx_ring, cli->rx_storage, sizeof(cli->rx_storage));
     cli->initialized = true;
     return true;
 }
@@ -201,7 +202,36 @@ static void cli_uart_writer(const char *data, size_t len, void *ctx)
 
 static void cli_uart_rx_cb(const uint8_t *data, uint16_t len, void *ctx)
 {
-    cli_feed((cli_t *)ctx, data, len);
+    (void)cli_rx_push((cli_t *)ctx, data, len);
+}
+
+size_t cli_rx_push(cli_t *cli, const uint8_t *data, size_t len)
+{
+    if (cli == NULL || !cli->initialized || data == NULL || len == 0u)
+        return 0u;
+
+    const size_t written = ring_buffer_write(&cli->rx_ring, data, len);
+    if (written < len)
+        cli->rx_drop_bytes += (uint32_t)(len - written);
+    return written;
+}
+
+size_t cli_poll(cli_t *cli)
+{
+    if (cli == NULL || !cli->initialized)
+        return 0u;
+
+    uint8_t chunk[32];
+    size_t total = 0u;
+    for (;;)
+    {
+        const size_t n = ring_buffer_read(&cli->rx_ring, chunk, sizeof(chunk));
+        if (n == 0u)
+            break;
+        cli_feed(cli, chunk, n);
+        total += n;
+    }
+    return total;
 }
 
 bsp_status_t cli_init_uart(cli_t *cli, bsp_uart_port_t port, uint32_t baudrate, bool echo)

@@ -15,6 +15,10 @@
 #include "bsp_status.h"
 #include "daemon.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #ifndef DJI_MOTOR_MAX_COUNT
 #define DJI_MOTOR_MAX_COUNT 16u
 #endif
@@ -101,5 +105,10 @@ bsp_status_t dji_motor_send_group(bsp_can_bus_t bus, uint16_t tx_id, const int16
 
 /* 将全部已注册电机按 (bus, tx_group_id) 自动合帧发送；失能或离线电机对应槽位强制发 0。 */
 bsp_status_t dji_motor_flush_all(void);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

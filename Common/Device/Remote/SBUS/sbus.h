@@ -12,6 +12,10 @@
 #include "bsp_uart.h"
 #include "daemon.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define SBUS_FRAME_SIZE   25u
 #define SBUS_CHANNEL_NUM  16u
 #define SBUS_HEADER_BYTE  0x0Fu
@@ -52,5 +56,10 @@ bool sbus_parse_frame(sbus_state_t *out, const uint8_t *raw, uint16_t len, uint3
 
 /* 原子读取最新一致状态快照。 */
 void sbus_get_state(const sbus_t *dev, sbus_state_t *out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -63,6 +63,8 @@ void HardFault_Handler(void)
 
 void MemManage_Handler(void)
 {
+  __disable_irq();
+  bsp_fault_trigger(BSP_FAULT_MEMMANAGE, 0u);
   while (1)
   {
   }
@@ -70,6 +72,8 @@ void MemManage_Handler(void)
 
 void BusFault_Handler(void)
 {
+  __disable_irq();
+  bsp_fault_trigger(BSP_FAULT_BUSFAULT, 0u);
   while (1)
   {
   }
@@ -77,6 +81,8 @@ void BusFault_Handler(void)
 
 void UsageFault_Handler(void)
 {
+  __disable_irq();
+  bsp_fault_trigger(BSP_FAULT_USAGEFAULT, 0u);
   while (1)
   {
   }
@@ -124,6 +130,11 @@ void DMA1_Stream6_IRQHandler(void)
 void DMA1_Stream7_IRQHandler(void)
 {
   HAL_DMA_IRQHandler(&hdma_i2c1_tx);
+}
+
+void CAN1_TX_IRQHandler(void)
+{
+  HAL_CAN_IRQHandler(&hcan1);
 }
 
 void CAN1_RX0_IRQHandler(void)
@@ -229,6 +240,11 @@ void DMA2_Stream2_IRQHandler(void)
 void DMA2_Stream3_IRQHandler(void)
 {
   HAL_DMA_IRQHandler(&hdma_spi1_tx);
+}
+
+void CAN2_TX_IRQHandler(void)
+{
+  HAL_CAN_IRQHandler(&hcan2);
 }
 
 void CAN2_RX0_IRQHandler(void)

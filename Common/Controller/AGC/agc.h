@@ -10,6 +10,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     float target_vpp;  /* 目标峰峰值 [V 或 LSB] */
@@ -32,5 +36,10 @@ typedef struct
 bool agc_init(agc_t *agc, const agc_cfg_t *cfg, float init_out);
 float agc_calc_vpp_u16(const uint16_t *samples, size_t count, float scale_per_lsb);
 float agc_step(agc_t *agc, float measured_vpp);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

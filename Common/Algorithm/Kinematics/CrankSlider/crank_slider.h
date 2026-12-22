@@ -8,6 +8,10 @@
 
 #include <stdbool.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     float crank_len_m;       /* 曲柄长 L1 [m]，须 > 0 */
@@ -31,5 +35,10 @@ bool crank_slider_forward(const crank_slider_t *cs, float theta_rad,
 /* 微动逆解：给定当前曲柄角与滑块目标增量 delta_y_m，通过局部雅可比反算曲柄角增量 delta_theta_rad。 */
 bool crank_slider_delta_inverse(const crank_slider_t *cs, float cur_theta_rad,
                                 float delta_y_m, float *delta_theta_rad_out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

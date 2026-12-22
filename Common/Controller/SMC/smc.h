@@ -8,6 +8,10 @@
 
 #include <stdbool.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     float c;         /* 滑模面斜率 C (> 0) */
@@ -36,5 +40,10 @@ typedef struct
 bool smc_init(smc_t *smc, const smc_cfg_t *cfg);
 void smc_reset(smc_t *smc, float ref, float dref);
 float smc_update(smc_t *smc, float x, float dx, float ref, float dt_s);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

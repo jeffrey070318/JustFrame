@@ -10,6 +10,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define SEASKY_SOF        0xA5u
 #define SEASKY_MAX_FLOATS 16u
 
@@ -26,5 +30,10 @@ uint16_t seasky_pack(uint16_t flag_id, const float *values, uint8_t count,
 
 /* 校验并解包完整单帧，成功返回 true。 */
 bool seasky_unpack(const uint8_t *frame, size_t len, seasky_frame_t *out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

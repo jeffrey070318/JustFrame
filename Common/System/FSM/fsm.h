@@ -9,6 +9,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef void (*fsm_action_fn_t)(void *ctx);
 typedef void (*fsm_update_fn_t)(uint32_t elapsed_ms, void *ctx);
 
@@ -41,5 +45,10 @@ void fsm_update(fsm_t *fsm, uint32_t now_ms);
 
 uint8_t fsm_state(const fsm_t *fsm);
 uint32_t fsm_elapsed_ms(const fsm_t *fsm, uint32_t now_ms);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

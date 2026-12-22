@@ -9,6 +9,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     float q_quat;         /* 四元数过程噪声强度（默认 10.0） */
@@ -44,5 +48,10 @@ void qekf_reset(qekf_t *ekf);
 
 /* 单步更新：gyro 单位 rad/s，accel 单位 m/s^2，dt_s 单位 s。 */
 bool qekf_update(qekf_t *ekf, const float gyro_rad_s[3], const float accel_m_s2[3], float dt_s);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

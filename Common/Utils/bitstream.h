@@ -13,6 +13,10 @@
 #include <stdint.h>
 #include <string.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     uint64_t word;
@@ -147,6 +151,12 @@ static inline int32_t bit_reader_buf_get_s(bit_reader_buf_t *r, uint8_t width)
 #define BITSTREAM_PACK_BUF_ITEM(name, type, width, sign)   BITSTREAM_PUT_BUF_##sign(&_w, frame->name, (width));
 #define BITSTREAM_UNPACK_BUF_ITEM(name, type, width, sign) frame->name = BITSTREAM_GET_BUF_##sign(&_r, type, (width));
 
+#ifdef __cplusplus
+#define BITSTREAM_STATIC_ASSERT(cond, msg) static_assert(cond, msg)
+#else
+#define BITSTREAM_STATIC_ASSERT(cond, msg) _Static_assert(cond, msg)
+#endif
+
 /* 生成 <= 64 bit 经典 CAN 帧结构体与 pack/unpack 内联函数，并在编译期检查位宽上限。 */
 #define BITSTREAM_DEFINE_FRAME64(prefix, fields_macro)                                         \
     typedef struct                                                                             \
@@ -158,7 +168,7 @@ static inline int32_t bit_reader_buf_get_s(bit_reader_buf_t *r, uint8_t width)
         prefix##_total_bits = 0 fields_macro(BITSTREAM_FIELD_BITS),                            \
         prefix##_byte_len = (prefix##_total_bits + 7) / 8                                      \
     };                                                                                         \
-    _Static_assert(prefix##_total_bits <= 64, #prefix " 位流总宽度超过 64 bit");               \
+    BITSTREAM_STATIC_ASSERT(prefix##_total_bits <= 64, #prefix " 位流总宽度超过 64 bit");       \
     static inline void prefix##_pack(const prefix##_t *frame, uint8_t out_bytes[8])            \
     {                                                                                          \
         bit_writer64_t _w = {0u, 0u};                                                          \
@@ -182,7 +192,7 @@ static inline int32_t bit_reader_buf_get_s(bit_reader_buf_t *r, uint8_t width)
         prefix##_total_bits = 0 fields_macro(BITSTREAM_FIELD_BITS),                            \
         prefix##_byte_len = (prefix##_total_bits + 7) / 8                                      \
     };                                                                                         \
-    _Static_assert(prefix##_byte_len <= (max_bytes), #prefix " 位流长度超过目标帧上限");        \
+    BITSTREAM_STATIC_ASSERT(prefix##_byte_len <= (max_bytes), #prefix " 位流长度超过目标帧上限"); \
     static inline void prefix##_pack(const prefix##_t *frame, uint8_t *out_bytes)              \
     {                                                                                          \
         memset(out_bytes, 0, (size_t)prefix##_byte_len);                                       \
@@ -194,5 +204,10 @@ static inline int32_t bit_reader_buf_get_s(bit_reader_buf_t *r, uint8_t width)
         bit_reader_buf_t _r = {in_bytes, 0u};                                                  \
         fields_macro(BITSTREAM_UNPACK_BUF_ITEM)                                                \
     }
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

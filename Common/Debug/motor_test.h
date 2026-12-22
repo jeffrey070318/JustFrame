@@ -9,6 +9,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define MOTOR_TEST_ERR_NONE      0u
 #define MOTOR_TEST_ERR_OFFLINE   (1u << 0)
 #define MOTOR_TEST_ERR_OVERTEMP  (1u << 1)
@@ -67,5 +71,10 @@ void motor_test_clear_fault(motor_test_t *mt);
 /* 周期更新：输入最新反馈与当前时间戳，返回本拍安全输出（非 RUNNING 或故障时强制输出 0）。 */
 float motor_test_step(motor_test_t *mt, const motor_test_feedback_t *fb,
                       float dt_s, uint32_t now_ms);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

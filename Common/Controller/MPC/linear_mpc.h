@@ -13,6 +13,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define MPC_MAX_NX      6u
 #define MPC_MAX_NU      2u
 #define MPC_MAX_HORIZON 10u
@@ -69,5 +73,10 @@ bool linear_mpc_step(linear_mpc_t *mpc, uint16_t max_steps);
 bool linear_mpc_solve(linear_mpc_t *mpc, const float *x0, const float *x_ref, float *u0_out);
 
 void linear_mpc_get_u0(const linear_mpc_t *mpc, float *u0_out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

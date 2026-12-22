@@ -13,6 +13,10 @@
 #include "bsp_adc.h"
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef enum
 {
     BSP_ADC_STREAM_SINGLE = 0u,     /* 单次定长采样：采满 buf_len 点后自动停止并触发一次回调 */
@@ -55,5 +59,10 @@ uint32_t bsp_adc_stream_actual_hz(const bsp_adc_stream_dev_t *dev);
 
 /* 查询采样流是否处于运行中（SINGLE 模式下采满一帧后自动变为 false）。 */
 bool bsp_adc_stream_is_running(const bsp_adc_stream_dev_t *dev);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

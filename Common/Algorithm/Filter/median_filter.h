@@ -9,6 +9,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define MEDIAN_FILTER_MAX_WINDOW 15u
 
 typedef struct
@@ -24,5 +28,10 @@ typedef struct
 bool median_filter_init(median_filter_t *mf, uint8_t window);
 void median_filter_reset(median_filter_t *mf);
 float median_filter_update(median_filter_t *mf, float sample);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

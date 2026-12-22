@@ -94,9 +94,17 @@ void bsp_dwt_delay_us(uint32_t us)
     if (s_cpu_freq_us == 0u || us == 0u)
         return;
 
-    const uint64_t start_us = bsp_dwt_now_us();
-    while ((uint64_t)(bsp_dwt_now_us() - start_us) < (uint64_t)us)
+    uint32_t remain = us;
+    while (remain > 0u)
     {
+        const uint32_t chunk_us = (remain > 1000000u) ? 1000000u : remain;
+        const uint32_t target_cycles = chunk_us * s_cpu_freq_us;
+        const uint32_t start = DWT->CYCCNT;
+        while ((uint32_t)(DWT->CYCCNT - start) < target_cycles)
+        {
+        }
+        remain -= chunk_us;
+        (void)dwt_read_cycles64();
     }
 }
 

@@ -10,6 +10,10 @@
 #include <stdint.h>
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define BSP_FAULT_MAX_HOOKS 8u
 
 typedef enum
@@ -42,5 +46,10 @@ void bsp_fault_trigger(bsp_fault_reason_t reason, uint32_t detail);
 bsp_fault_reason_t bsp_fault_last_reason(void);
 uint32_t bsp_fault_last_detail(void);
 uint32_t bsp_fault_trigger_count(void);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -11,6 +11,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef enum
 {
     SWERVE_LF = 0,
@@ -48,5 +52,10 @@ bool swerve_inverse(const swerve_t *s, float vx_m_s, float vy_m_s, float wz_rad_
 /* 正解：由实测四轮舵角与驱动角速度最小二乘反推底盘速度 (vx, vy, wz)。 */
 bool swerve_forward(const swerve_t *s, const float steer_rad[4], const float drive_rad_s[4],
                     float *vx_out, float *vy_out, float *wz_out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

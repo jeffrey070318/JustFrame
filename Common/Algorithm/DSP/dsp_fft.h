@@ -9,6 +9,10 @@
 #include <stdbool.h>
 #include <stddef.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* 检查 n 是否为大于等于 2 的 2 的整数次幂。 */
 bool dsp_fft_is_pow2(size_t n);
 
@@ -30,5 +34,10 @@ bool dsp_fft_power(const float *re, const float *im, float *pwr_out, size_t n);
 
 /* 返回指定频点复数相位 [rad]，范围 [-pi, pi]。 */
 float dsp_fft_bin_phase(const float *re, const float *im, size_t bin);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

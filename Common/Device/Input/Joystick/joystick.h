@@ -11,6 +11,10 @@
 #include "bsp_adc.h"
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     uint16_t raw_min;    /* 有效最小 ADC 值（如 0） */
@@ -35,5 +39,10 @@ typedef struct
 bool joystick_axis_init(joystick_axis_t *ax, const joystick_axis_cfg_t *cfg);
 float joystick_axis_update(joystick_axis_t *ax, uint16_t raw_adc);
 bool joystick_axis_read_update(joystick_axis_t *ax, float *norm_out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

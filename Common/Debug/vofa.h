@@ -11,6 +11,10 @@
 #include "bsp_status.h"
 #include "bsp_uart.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define VOFA_MAX_CHANNELS 20u
 
 /* 纯编码函数：将 ch_count 路 float 打包为 JustFloat 帧（4*ch_count + 4 字节尾），返回写入字节数。 */
@@ -24,5 +28,10 @@ uint16_t vofa_pack_firewater(const float *channels, uint8_t ch_count,
 /* 通过已打开的 bsp_uart 发送 JustFloat 帧。 */
 bsp_status_t vofa_send_justfloat_uart(bsp_uart_dev_t *uart, const float *channels,
                                       uint8_t ch_count, bsp_uart_tx_mode_t mode);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

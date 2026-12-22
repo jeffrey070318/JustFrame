@@ -1,8 +1,8 @@
 /**
  * @file bsp_spi.c
- * @brief DM_MC02_H723 SPI 主机驱动实现，统一管理片选、D-Cache 与阻塞/IT/DMA 收发。
+ * @brief DM_MC02_H723 SPI 主机驱动实现：原子总线占位、D-Cache 对齐维护与 DTCMRAM 安全 DMA 中转缓冲。
  *
- * 硬件约束：SPI6 绑定 BDMA，DMA 模式传输时调用方缓冲区必须位于 RAM_D3 (0x38000000)。
+ * 硬件约束：SPI6 绑定 BDMA，DMA 模式传输时须使用 RAM_D3 (0x38000000)；普通 SPI2 DMA 禁止直接访问 DTCMRAM (0x20000000)。
  */
 
 #include "bsp_spi.h"
@@ -13,6 +13,7 @@
 
 #define BSP_SPI_POOL_SIZE          8u
 #define BSP_SPI_DEFAULT_TIMEOUT_MS 10u
+#define BSP_SPI_DMA_STAGE_SIZE     128u
 
 struct bsp_spi_dev
 {
@@ -26,11 +27,50 @@ struct bsp_spi_dev
     void *ctx;
     uint8_t *pending_rx;
     uint16_t pending_rx_len;
+    bool using_stage_rx;
 };
 
 static struct bsp_spi_dev s_spi_pool[BSP_SPI_POOL_SIZE];
 static uint8_t s_spi_count;
-static struct bsp_spi_dev *s_active_dev[BSP_SPI_MAX];
+static struct bsp_spi_dev *volatile s_active_dev[BSP_SPI_MAX];
+
+/* 32B 对齐 AXI SRAM 中转缓冲，当调用方传入 DTCMRAM 栈指针或未对齐指针时自动安全中转。 */
+static uint8_t s_dma_tx_stage[BSP_SPI_DMA_STAGE_SIZE] __attribute__((aligned(32)));
+static uint8_t s_dma_rx_stage[BSP_SPI_DMA_STAGE_SIZE] __attribute__((aligned(32)));
+
+static bool spi_addr_is_dtcm(const void *ptr)
+{
+    const uintptr_t addr = (uintptr_t)ptr;
+    return (addr >= 0x20000000u && addr < 0x20020000u);
+}
+
+static bool spi_addr_is_ram_d3(const void *ptr)
+{
+    const uintptr_t addr = (uintptr_t)ptr;
+    return (addr >= 0x38000000u && addr < 0x38010000u);
+}
+
+static bool spi_bus_acquire(struct bsp_spi_dev *dev)
+{
+    const uint32_t primask = __get_PRIMASK();
+    __disable_irq();
+    if (s_active_dev[dev->bus] != NULL)
+    {
+        __set_PRIMASK(primask);
+        return false;
+    }
+    s_active_dev[dev->bus] = dev;
+    __set_PRIMASK(primask);
+    return true;
+}
+
+static void spi_bus_release(bsp_spi_bus_t bus)
+{
+    const uint32_t primask = __get_PRIMASK();
+    __disable_irq();
+    s_active_dev[bus] = NULL;
+    __set_PRIMASK(primask);
+}
 
 static SPI_HandleTypeDef *spi_resolve_handle(bsp_spi_bus_t bus)
 {
@@ -106,7 +146,10 @@ bsp_status_t bsp_spi_transmit(bsp_spi_dev_t *dev, const uint8_t *tx, uint16_t le
 {
     if (dev == NULL || tx == NULL || len == 0u)
         return BSP_ERR_INVALID_ARG;
-    if (s_active_dev[dev->bus] != NULL)
+    if (dev->mode == BSP_SPI_MODE_DMA && dev->hspi->hdmatx == NULL)
+        return BSP_ERR_UNSUPPORTED;
+
+    if (!spi_bus_acquire(dev))
         return BSP_ERR_BUSY;
 
     HAL_StatusTypeDef ret = HAL_ERROR;
@@ -115,31 +158,44 @@ bsp_status_t bsp_spi_transmit(bsp_spi_dev_t *dev, const uint8_t *tx, uint16_t le
         spi_cs_select(dev, true);
         ret = HAL_SPI_Transmit(dev->hspi, tx, len, dev->timeout_ms);
         spi_cs_select(dev, false);
+        spi_bus_release(dev->bus);
         return spi_hal_to_status(ret);
     }
 
-    if (dev->mode == BSP_SPI_MODE_DMA && dev->hspi->hdmatx == NULL)
-        return BSP_ERR_UNSUPPORTED;
+    const uint8_t *dma_tx = tx;
+    if (dev->mode == BSP_SPI_MODE_DMA)
+    {
+        if (dev->bus == BSP_SPI_6 && !spi_addr_is_ram_d3(tx))
+        {
+            spi_bus_release(dev->bus);
+            return BSP_ERR_INVALID_ARG;
+        }
+        if (dev->bus != BSP_SPI_6 && spi_addr_is_dtcm(tx))
+        {
+            if (len > BSP_SPI_DMA_STAGE_SIZE)
+            {
+                spi_bus_release(dev->bus);
+                return BSP_ERR_INVALID_ARG;
+            }
+            memcpy(s_dma_tx_stage, tx, len);
+            dma_tx = s_dma_tx_stage;
+        }
+        bsp_dcache_clean(dma_tx, len);
+    }
 
     dev->pending_rx = NULL;
     dev->pending_rx_len = 0u;
-    s_active_dev[dev->bus] = dev;
+    dev->using_stage_rx = false;
     spi_cs_select(dev, true);
 
-    if (dev->mode == BSP_SPI_MODE_IT)
-    {
-        ret = HAL_SPI_Transmit_IT(dev->hspi, tx, len);
-    }
-    else
-    {
-        bsp_dcache_clean(tx, len);
-        ret = HAL_SPI_Transmit_DMA(dev->hspi, tx, len);
-    }
+    ret = (dev->mode == BSP_SPI_MODE_IT)
+              ? HAL_SPI_Transmit_IT(dev->hspi, tx, len)
+              : HAL_SPI_Transmit_DMA(dev->hspi, dma_tx, len);
 
     if (ret != HAL_OK)
     {
         spi_cs_select(dev, false);
-        s_active_dev[dev->bus] = NULL;
+        spi_bus_release(dev->bus);
     }
     return spi_hal_to_status(ret);
 }
@@ -148,7 +204,10 @@ bsp_status_t bsp_spi_receive(bsp_spi_dev_t *dev, uint8_t *rx, uint16_t len)
 {
     if (dev == NULL || rx == NULL || len == 0u)
         return BSP_ERR_INVALID_ARG;
-    if (s_active_dev[dev->bus] != NULL)
+    if (dev->mode == BSP_SPI_MODE_DMA && dev->hspi->hdmarx == NULL)
+        return BSP_ERR_UNSUPPORTED;
+
+    if (!spi_bus_acquire(dev))
         return BSP_ERR_BUSY;
 
     HAL_StatusTypeDef ret = HAL_ERROR;
@@ -157,31 +216,49 @@ bsp_status_t bsp_spi_receive(bsp_spi_dev_t *dev, uint8_t *rx, uint16_t len)
         spi_cs_select(dev, true);
         ret = HAL_SPI_Receive(dev->hspi, rx, len, dev->timeout_ms);
         spi_cs_select(dev, false);
+        spi_bus_release(dev->bus);
         return spi_hal_to_status(ret);
     }
 
-    if (dev->mode == BSP_SPI_MODE_DMA && dev->hspi->hdmarx == NULL)
-        return BSP_ERR_UNSUPPORTED;
+    uint8_t *dma_rx = rx;
+    bool use_stage = false;
+    if (dev->mode == BSP_SPI_MODE_DMA)
+    {
+        if (dev->bus == BSP_SPI_6 && !spi_addr_is_ram_d3(rx))
+        {
+            spi_bus_release(dev->bus);
+            return BSP_ERR_INVALID_ARG;
+        }
+        if (dev->bus != BSP_SPI_6 &&
+            (spi_addr_is_dtcm(rx) || (((uintptr_t)rx & 31u) != 0u)))
+        {
+            if (len > BSP_SPI_DMA_STAGE_SIZE)
+            {
+                spi_bus_release(dev->bus);
+                return BSP_ERR_INVALID_ARG;
+            }
+            dma_rx = s_dma_rx_stage;
+            use_stage = true;
+        }
+        bsp_dcache_clean_invalidate(dma_rx, len);
+    }
 
     dev->pending_rx = rx;
     dev->pending_rx_len = len;
-    s_active_dev[dev->bus] = dev;
+    dev->using_stage_rx = use_stage;
     spi_cs_select(dev, true);
 
-    if (dev->mode == BSP_SPI_MODE_IT)
-    {
-        ret = HAL_SPI_Receive_IT(dev->hspi, rx, len);
-    }
-    else
-    {
-        bsp_dcache_clean_invalidate(rx, len);
-        ret = HAL_SPI_Receive_DMA(dev->hspi, rx, len);
-    }
+    ret = (dev->mode == BSP_SPI_MODE_IT)
+              ? HAL_SPI_Receive_IT(dev->hspi, rx, len)
+              : HAL_SPI_Receive_DMA(dev->hspi, dma_rx, len);
 
     if (ret != HAL_OK)
     {
         spi_cs_select(dev, false);
-        s_active_dev[dev->bus] = NULL;
+        dev->pending_rx = NULL;
+        dev->pending_rx_len = 0u;
+        dev->using_stage_rx = false;
+        spi_bus_release(dev->bus);
     }
     return spi_hal_to_status(ret);
 }
@@ -190,7 +267,11 @@ bsp_status_t bsp_spi_transceive(bsp_spi_dev_t *dev, const uint8_t *tx, uint8_t *
 {
     if (dev == NULL || tx == NULL || rx == NULL || len == 0u)
         return BSP_ERR_INVALID_ARG;
-    if (s_active_dev[dev->bus] != NULL)
+    if (dev->mode == BSP_SPI_MODE_DMA &&
+        (dev->hspi->hdmatx == NULL || dev->hspi->hdmarx == NULL))
+        return BSP_ERR_UNSUPPORTED;
+
+    if (!spi_bus_acquire(dev))
         return BSP_ERR_BUSY;
 
     HAL_StatusTypeDef ret = HAL_ERROR;
@@ -199,33 +280,61 @@ bsp_status_t bsp_spi_transceive(bsp_spi_dev_t *dev, const uint8_t *tx, uint8_t *
         spi_cs_select(dev, true);
         ret = HAL_SPI_TransmitReceive(dev->hspi, tx, rx, len, dev->timeout_ms);
         spi_cs_select(dev, false);
+        spi_bus_release(dev->bus);
         return spi_hal_to_status(ret);
     }
 
-    if (dev->mode == BSP_SPI_MODE_DMA &&
-        (dev->hspi->hdmatx == NULL || dev->hspi->hdmarx == NULL))
-        return BSP_ERR_UNSUPPORTED;
+    const uint8_t *dma_tx = tx;
+    uint8_t *dma_rx = rx;
+    bool use_stage_rx = false;
+    if (dev->mode == BSP_SPI_MODE_DMA)
+    {
+        if (dev->bus == BSP_SPI_6 && (!spi_addr_is_ram_d3(tx) || !spi_addr_is_ram_d3(rx)))
+        {
+            spi_bus_release(dev->bus);
+            return BSP_ERR_INVALID_ARG;
+        }
+        if (dev->bus != BSP_SPI_6 && spi_addr_is_dtcm(tx))
+        {
+            if (len > BSP_SPI_DMA_STAGE_SIZE)
+            {
+                spi_bus_release(dev->bus);
+                return BSP_ERR_INVALID_ARG;
+            }
+            memcpy(s_dma_tx_stage, tx, len);
+            dma_tx = s_dma_tx_stage;
+        }
+        if (dev->bus != BSP_SPI_6 &&
+            (spi_addr_is_dtcm(rx) || (((uintptr_t)rx & 31u) != 0u)))
+        {
+            if (len > BSP_SPI_DMA_STAGE_SIZE)
+            {
+                spi_bus_release(dev->bus);
+                return BSP_ERR_INVALID_ARG;
+            }
+            dma_rx = s_dma_rx_stage;
+            use_stage_rx = true;
+        }
+        bsp_dcache_clean(dma_tx, len);
+        bsp_dcache_clean_invalidate(dma_rx, len);
+    }
 
     dev->pending_rx = rx;
     dev->pending_rx_len = len;
-    s_active_dev[dev->bus] = dev;
+    dev->using_stage_rx = use_stage_rx;
     spi_cs_select(dev, true);
 
-    if (dev->mode == BSP_SPI_MODE_IT)
-    {
-        ret = HAL_SPI_TransmitReceive_IT(dev->hspi, tx, rx, len);
-    }
-    else
-    {
-        bsp_dcache_clean(tx, len);
-        bsp_dcache_clean_invalidate(rx, len);
-        ret = HAL_SPI_TransmitReceive_DMA(dev->hspi, tx, rx, len);
-    }
+    ret = (dev->mode == BSP_SPI_MODE_IT)
+              ? HAL_SPI_TransmitReceive_IT(dev->hspi, tx, rx, len)
+              : HAL_SPI_TransmitReceive_DMA(dev->hspi, dma_tx, dma_rx, len);
 
     if (ret != HAL_OK)
     {
         spi_cs_select(dev, false);
-        s_active_dev[dev->bus] = NULL;
+        dev->pending_rx = NULL;
+        dev->pending_rx_len = 0u;
+        dev->using_stage_rx = false;
+        spi_bus_release(dev->bus);
     }
     return spi_hal_to_status(ret);
 }
@@ -242,32 +351,29 @@ static void spi_finish_async(SPI_HandleTypeDef *hspi, bool notify)
 
     spi_cs_select(dev, false);
     if (dev->mode == BSP_SPI_MODE_DMA && dev->pending_rx != NULL && dev->pending_rx_len > 0u)
-        bsp_dcache_invalidate(dev->pending_rx, dev->pending_rx_len);
+    {
+        if (dev->using_stage_rx)
+        {
+            bsp_dcache_invalidate(s_dma_rx_stage, dev->pending_rx_len);
+            if (notify)
+                memcpy(dev->pending_rx, s_dma_rx_stage, dev->pending_rx_len);
+        }
+        else
+        {
+            bsp_dcache_invalidate(dev->pending_rx, dev->pending_rx_len);
+        }
+    }
 
     dev->pending_rx = NULL;
     dev->pending_rx_len = 0u;
+    dev->using_stage_rx = false;
     s_active_dev[bus] = NULL;
 
     if (notify && dev->done_cb != NULL)
         dev->done_cb(dev->ctx);
 }
 
-void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi)
-{
-    spi_finish_async(hspi, true);
-}
-
-void HAL_SPI_RxCpltCallback(SPI_HandleTypeDef *hspi)
-{
-    spi_finish_async(hspi, true);
-}
-
-void HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi)
-{
-    spi_finish_async(hspi, true);
-}
-
-void HAL_SPI_ErrorCallback(SPI_HandleTypeDef *hspi)
-{
-    spi_finish_async(hspi, false);
-}
+void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi)   { spi_finish_async(hspi, true); }
+void HAL_SPI_RxCpltCallback(SPI_HandleTypeDef *hspi)   { spi_finish_async(hspi, true); }
+void HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi) { spi_finish_async(hspi, true); }
+void HAL_SPI_ErrorCallback(SPI_HandleTypeDef *hspi)    { spi_finish_async(hspi, false); }

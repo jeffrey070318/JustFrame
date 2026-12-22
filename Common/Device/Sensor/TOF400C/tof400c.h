@@ -11,6 +11,10 @@
 #include "bsp_i2c.h"
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define TOF400C_I2C_ADDR 0x29u
 #define TOF400C_MODEL_ID 0xEACCu
 
@@ -40,5 +44,10 @@ typedef struct
 bsp_status_t tof400c_init(tof400c_t *dev, const tof400c_cfg_t *cfg);
 bsp_status_t tof400c_poll(tof400c_t *dev);
 void tof400c_parse_result(const uint8_t raw17[17], tof400c_state_t *out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

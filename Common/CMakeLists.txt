@@ -63,9 +63,13 @@ set(JF_COMMON_SOURCES
     Controller/MPC/linear_mpc.c
     Controller/AGC/agc.c
     Module/LineControl/line_control.c
+    Module/Command/cmd_arbiter.c
+    Module/Chassis/chassis_control.c
+    Module/Gimbal/gimbal_control.c
     Module/SingleAxis/lqr_eso_axis.c
     Module/Power/power_limit.c
     Module/Power/power_planner.c
+    Module/Power/power_control.c
     Module/Shoot/shoot_control.c
     Device/Motor/DJI/dji_motor.c
     Device/Motor/DM/dm_motor.c
@@ -151,6 +155,9 @@ set(JF_COMMON_INCLUDE_DIRS
     "${CMAKE_CURRENT_SOURCE_DIR}/Controller/MPC"
     "${CMAKE_CURRENT_SOURCE_DIR}/Controller/AGC"
     "${CMAKE_CURRENT_SOURCE_DIR}/Module/LineControl"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Module/Command"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Module/Chassis"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Module/Gimbal"
     "${CMAKE_CURRENT_SOURCE_DIR}/Module/SingleAxis"
     "${CMAKE_CURRENT_SOURCE_DIR}/Module/Power"
     "${CMAKE_CURRENT_SOURCE_DIR}/Module/Shoot"

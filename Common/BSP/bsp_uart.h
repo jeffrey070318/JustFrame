@@ -10,6 +10,10 @@
 #include <stdint.h>
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* 逻辑串口编号（1 对应 USART1/UART1，依此类推）；当前板卡未引出的端口打开时返回 NULL。 */
 typedef enum
 {
@@ -80,5 +84,10 @@ bsp_status_t bsp_uart_send(bsp_uart_dev_t *dev, const uint8_t *data, uint16_t le
 
 /* 查询发送通道是否空闲，用于异步 IT/DMA 连续发包前判忙。 */
 bool bsp_uart_is_tx_ready(const bsp_uart_dev_t *dev);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

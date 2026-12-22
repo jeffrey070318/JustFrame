@@ -12,6 +12,10 @@
 #include "bsp_status.h"
 #include "zero_check.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define AS5600_I2C_ADDR 0x36u
 
 typedef struct
@@ -37,5 +41,10 @@ typedef struct
 bsp_status_t as5600_init(as5600_t *dev, const as5600_cfg_t *cfg);
 bsp_status_t as5600_read(as5600_t *dev);
 void as5600_update_raw(as5600_t *dev, uint16_t raw12);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

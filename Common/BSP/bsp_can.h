@@ -10,6 +10,10 @@
 #include <stdint.h>
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* 逻辑 CAN 总线编号；不存在于当前板卡的总线将在初始化或注册时返回错误。 */
 typedef enum
 {
@@ -85,5 +89,10 @@ bsp_status_t bsp_can_send_ext_raw(bsp_can_bus_t bus, uint32_t ext_id, const uint
 /* 查询单条物理总线发送队列剩余槽位，以及只读诊断统计指针。 */
 uint32_t bsp_can_tx_free_level(bsp_can_bus_t bus);
 const bsp_can_bus_diag_t *bsp_can_get_bus_diag(bsp_can_bus_t bus);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -12,6 +12,10 @@
 #include "bsp_spi.h"
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     bsp_spi_bus_t spi_bus;
@@ -45,5 +49,10 @@ bsp_status_t st7789v_set_window(st7789v_t *dev, uint16_t x0, uint16_t y0, uint16
 bsp_status_t st7789v_fill_rect(st7789v_t *dev, uint16_t x, uint16_t y, uint16_t w, uint16_t h, uint16_t rgb565);
 bsp_status_t st7789v_draw_pixel(st7789v_t *dev, uint16_t x, uint16_t y, uint16_t rgb565);
 bsp_status_t st7789v_draw_line(st7789v_t *dev, uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1, uint16_t rgb565);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

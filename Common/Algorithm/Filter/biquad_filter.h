@@ -8,6 +8,10 @@
 
 #include <stdbool.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     float b0;
@@ -37,5 +41,10 @@ bool biquad_init_coeffs(biquad_filter_t *f, float b0, float b1, float b2, float 
 
 void biquad_reset(biquad_filter_t *f, float init_val);
 float biquad_update(biquad_filter_t *f, float x);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

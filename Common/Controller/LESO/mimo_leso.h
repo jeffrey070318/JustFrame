@@ -11,6 +11,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define MIMO_LESO_MAX_NZ 8u
 #define MIMO_LESO_MAX_NU 4u
 #define MIMO_LESO_MAX_NY 4u
@@ -32,5 +36,10 @@ bool mimo_leso_init(mimo_leso_t *obs, uint8_t nz, uint8_t nu, uint8_t ny,
                     const float *a_rm, const float *b_rm, const float *c_rm, const float *l_rm);
 void mimo_leso_reset(mimo_leso_t *obs, const float *z_init);
 bool mimo_leso_step(mimo_leso_t *obs, const float *u, const float *y, float dt_s);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

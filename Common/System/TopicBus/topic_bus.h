@@ -13,6 +13,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #ifndef TOPIC_BUS_MAX_TOPICS
 #define TOPIC_BUS_MAX_TOPICS 32u
 #endif
@@ -48,5 +52,10 @@ bool topic_bus_read_latest(topic_sub_t *sub, void *data);
 
 /* 读取最新快照但不依赖未读状态；只要该主题曾发布过数据即拷贝到 data 并返回 true。 */
 bool topic_bus_peek_latest(const topic_sub_t *sub, void *data);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -12,6 +12,10 @@
 #include "bsp_rs485.h"
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define MODBUS_FC_READ_HOLDING  0x03u
 #define MODBUS_FC_READ_INPUT    0x04u
 #define MODBUS_FC_WRITE_SINGLE  0x06u
@@ -44,5 +48,10 @@ bsp_status_t modbus_rtu_send_write_single(bsp_rs485_t *rs485, uint8_t slave_addr
 bsp_status_t modbus_rtu_send_write_multi(bsp_rs485_t *rs485, uint8_t slave_addr,
                                          uint16_t start_reg, const uint16_t *values,
                                          uint16_t reg_count);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

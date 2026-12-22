@@ -11,6 +11,10 @@
 #include "bsp_gpio.h"
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define LED_MAX_BLINK_COUNT 7u
 
 typedef enum
@@ -44,5 +48,10 @@ bool led_set_blink(led_t *dev, uint8_t count, uint32_t now_ms);
 
 /* 周期刷新输出电平；调用方应在同一任务中调用。 */
 void led_update(led_t *dev, uint32_t now_ms);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

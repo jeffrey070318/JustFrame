@@ -25,7 +25,29 @@ struct bsp_spi_dev
 
 static struct bsp_spi_dev s_spi_pool[BSP_SPI_POOL_SIZE];
 static uint8_t s_spi_count;
-static struct bsp_spi_dev *s_active_dev[BSP_SPI_MAX];
+static struct bsp_spi_dev *volatile s_active_dev[BSP_SPI_MAX];
+
+static bool spi_bus_acquire(struct bsp_spi_dev *dev)
+{
+    const uint32_t primask = __get_PRIMASK();
+    __disable_irq();
+    if (s_active_dev[dev->bus] != NULL)
+    {
+        __set_PRIMASK(primask);
+        return false;
+    }
+    s_active_dev[dev->bus] = dev;
+    __set_PRIMASK(primask);
+    return true;
+}
+
+static void spi_bus_release(bsp_spi_bus_t bus)
+{
+    const uint32_t primask = __get_PRIMASK();
+    __disable_irq();
+    s_active_dev[bus] = NULL;
+    __set_PRIMASK(primask);
+}
 
 static SPI_HandleTypeDef *spi_resolve_handle(bsp_spi_bus_t bus)
 {
@@ -96,7 +118,9 @@ bsp_status_t bsp_spi_transmit(bsp_spi_dev_t *dev, const uint8_t *tx, uint16_t le
 {
     if (dev == NULL || tx == NULL || len == 0u)
         return BSP_ERR_INVALID_ARG;
-    if (s_active_dev[dev->bus] != NULL)
+    if (dev->mode == BSP_SPI_MODE_DMA && dev->hspi->hdmatx == NULL)
+        return BSP_ERR_UNSUPPORTED;
+    if (!spi_bus_acquire(dev))
         return BSP_ERR_BUSY;
 
     HAL_StatusTypeDef ret = HAL_ERROR;
@@ -105,13 +129,10 @@ bsp_status_t bsp_spi_transmit(bsp_spi_dev_t *dev, const uint8_t *tx, uint16_t le
         spi_cs_select(dev, true);
         ret = HAL_SPI_Transmit(dev->hspi, (uint8_t *)tx, len, dev->timeout_ms);
         spi_cs_select(dev, false);
+        spi_bus_release(dev->bus);
         return spi_hal_to_status(ret);
     }
 
-    if (dev->mode == BSP_SPI_MODE_DMA && dev->hspi->hdmatx == NULL)
-        return BSP_ERR_UNSUPPORTED;
-
-    s_active_dev[dev->bus] = dev;
     spi_cs_select(dev, true);
 
     ret = (dev->mode == BSP_SPI_MODE_IT)
@@ -121,7 +142,7 @@ bsp_status_t bsp_spi_transmit(bsp_spi_dev_t *dev, const uint8_t *tx, uint16_t le
     if (ret != HAL_OK)
     {
         spi_cs_select(dev, false);
-        s_active_dev[dev->bus] = NULL;
+        spi_bus_release(dev->bus);
     }
     return spi_hal_to_status(ret);
 }
@@ -130,7 +151,9 @@ bsp_status_t bsp_spi_receive(bsp_spi_dev_t *dev, uint8_t *rx, uint16_t len)
 {
     if (dev == NULL || rx == NULL || len == 0u)
         return BSP_ERR_INVALID_ARG;
-    if (s_active_dev[dev->bus] != NULL)
+    if (dev->mode == BSP_SPI_MODE_DMA && dev->hspi->hdmarx == NULL)
+        return BSP_ERR_UNSUPPORTED;
+    if (!spi_bus_acquire(dev))
         return BSP_ERR_BUSY;
 
     HAL_StatusTypeDef ret = HAL_ERROR;
@@ -139,13 +162,10 @@ bsp_status_t bsp_spi_receive(bsp_spi_dev_t *dev, uint8_t *rx, uint16_t len)
         spi_cs_select(dev, true);
         ret = HAL_SPI_Receive(dev->hspi, rx, len, dev->timeout_ms);
         spi_cs_select(dev, false);
+        spi_bus_release(dev->bus);
         return spi_hal_to_status(ret);
     }
 
-    if (dev->mode == BSP_SPI_MODE_DMA && dev->hspi->hdmarx == NULL)
-        return BSP_ERR_UNSUPPORTED;
-
-    s_active_dev[dev->bus] = dev;
     spi_cs_select(dev, true);
 
     ret = (dev->mode == BSP_SPI_MODE_IT)
@@ -155,7 +175,7 @@ bsp_status_t bsp_spi_receive(bsp_spi_dev_t *dev, uint8_t *rx, uint16_t len)
     if (ret != HAL_OK)
     {
         spi_cs_select(dev, false);
-        s_active_dev[dev->bus] = NULL;
+        spi_bus_release(dev->bus);
     }
     return spi_hal_to_status(ret);
 }
@@ -164,7 +184,10 @@ bsp_status_t bsp_spi_transceive(bsp_spi_dev_t *dev, const uint8_t *tx, uint8_t *
 {
     if (dev == NULL || tx == NULL || rx == NULL || len == 0u)
         return BSP_ERR_INVALID_ARG;
-    if (s_active_dev[dev->bus] != NULL)
+    if (dev->mode == BSP_SPI_MODE_DMA &&
+        (dev->hspi->hdmatx == NULL || dev->hspi->hdmarx == NULL))
+        return BSP_ERR_UNSUPPORTED;
+    if (!spi_bus_acquire(dev))
         return BSP_ERR_BUSY;
 
     HAL_StatusTypeDef ret = HAL_ERROR;
@@ -173,14 +196,10 @@ bsp_status_t bsp_spi_transceive(bsp_spi_dev_t *dev, const uint8_t *tx, uint8_t *
         spi_cs_select(dev, true);
         ret = HAL_SPI_TransmitReceive(dev->hspi, (uint8_t *)tx, rx, len, dev->timeout_ms);
         spi_cs_select(dev, false);
+        spi_bus_release(dev->bus);
         return spi_hal_to_status(ret);
     }
 
-    if (dev->mode == BSP_SPI_MODE_DMA &&
-        (dev->hspi->hdmatx == NULL || dev->hspi->hdmarx == NULL))
-        return BSP_ERR_UNSUPPORTED;
-
-    s_active_dev[dev->bus] = dev;
     spi_cs_select(dev, true);
 
     ret = (dev->mode == BSP_SPI_MODE_IT)
@@ -190,7 +209,7 @@ bsp_status_t bsp_spi_transceive(bsp_spi_dev_t *dev, const uint8_t *tx, uint8_t *
     if (ret != HAL_OK)
     {
         spi_cs_select(dev, false);
-        s_active_dev[dev->bus] = NULL;
+        spi_bus_release(dev->bus);
     }
     return spi_hal_to_status(ret);
 }

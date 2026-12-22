@@ -11,6 +11,10 @@
 #include "bsp_gpio.h"
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     bsp_gpio_pin_t scl_pin;
@@ -46,5 +50,10 @@ bsp_status_t bsp_soft_i2c_mem_write(bsp_soft_i2c_t *bus, uint8_t dev_addr_7bit,
 bsp_status_t bsp_soft_i2c_mem_read(bsp_soft_i2c_t *bus, uint8_t dev_addr_7bit,
                                    uint16_t reg_addr, bool reg_16bit,
                                    uint8_t *data, uint16_t len);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

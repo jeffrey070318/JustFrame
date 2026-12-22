@@ -10,6 +10,10 @@
 
 #include <stdbool.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     float kp;
@@ -25,5 +29,10 @@ void mahony_reset(mahony_t *f);
 
 /* 输入角速度 gyro_rad_s [rad/s]、加速度 accel_m_s2 [m/s^2] 与采样周期 dt_s [s] 更新四元数与欧拉角。 */
 bool mahony_update(mahony_t *f, const float gyro_rad_s[3], const float accel_m_s2[3], float dt_s);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -20,6 +20,10 @@
 #include "bsp_pwm.h"
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* H 桥控制形态：PWM_DIR 对应 DRV8701E；PWM_IN12 对应 TB6612/L298N；PWM_DUAL 对应 HIP4082/BTN7971 双路 PWM。 */
 typedef enum
 {
@@ -109,5 +113,10 @@ bsp_status_t dc_motor_update(dc_motor_t *dev, float dt_s);
 
 /* 读取最新一致状态快照。 */
 void dc_motor_get_state(const dc_motor_t *dev, dc_motor_state_t *out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -13,6 +13,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef enum
 {
     PID_FORM_POSITION = 0,
@@ -101,6 +105,7 @@ typedef struct
     pid_gain_source_t source;
     const pid_gain_entry_t *table;
     uint16_t count;
+    bool smooth_interp; /* true 时查表使用三次 Hermite S 曲线插值，false 保持线性插值 */
     pid_fuzzy_cfg_t fuzzy;
 } pid_gain_cfg_t;
 
@@ -250,5 +255,10 @@ bool pid_track_applied(pid_t *pid, float applied);
 /* 无扰切换：按新配置与当前状态反解积分初值以保持 target_output，边界不可达时返回 false。 */
 bool pid_reconfigure_tracked(pid_t *pid, const pid_cfg_t *cfg,
                              const pid_input_t *in, float target_output);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

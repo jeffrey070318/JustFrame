@@ -9,6 +9,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* 64 位绝对微秒超时器，避免 32 位周期计数器回绕导致误判。 */
 typedef struct
 {
@@ -46,5 +50,10 @@ bool bsp_dwt_timeout_expired(const bsp_dwt_timeout_t *timeout);
 /* 成对测量代码段执行耗时（单位 us），并自动记录历史峰值。 */
 void bsp_dwt_profile_begin(bsp_dwt_profiler_t *profiler);
 void bsp_dwt_profile_end(bsp_dwt_profiler_t *profiler);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -14,6 +14,10 @@
 #include "bsp_spi.h"
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define WS2812_BYTES_PER_LED 12u
 #define WS2812_RESET_BYTES   64u
 #define WS2812_BUF_SIZE(n)   ((size_t)(n) * WS2812_BYTES_PER_LED + 2u * WS2812_RESET_BYTES)
@@ -60,5 +64,10 @@ typedef enum
 ws2812_status_level_t ws2812_arbitrate_status(uint32_t busy_mask, uint32_t warn_mask,
                                               uint32_t error_mask,
                                               uint8_t *r_out, uint8_t *g_out, uint8_t *b_out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

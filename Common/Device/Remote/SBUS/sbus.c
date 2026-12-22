@@ -92,7 +92,7 @@ bsp_status_t sbus_init(sbus_t *dev, const sbus_cfg_t *cfg)
         .parity = BSP_UART_PARITY_EVEN,
         .stop_bits = BSP_UART_STOPBITS_2,
         .rx_buf = NULL,
-        .rx_buf_size = SBUS_FRAME_SIZE,
+        .rx_buf_size = 100u,
         .rx_cb = sbus_uart_rx_cb,
         .ctx = dev,
     };

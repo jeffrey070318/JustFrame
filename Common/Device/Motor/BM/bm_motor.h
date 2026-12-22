@@ -12,6 +12,10 @@
 #include "bsp_status.h"
 #include "daemon.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef enum
 {
     BM_MODE_VOLTAGE = 0x00u,
@@ -63,5 +67,10 @@ bsp_status_t bm_motor_send_group(bsp_can_bus_t bus, uint8_t group, const int16_t
 
 bool bm_motor_parse_frame(bm_motor_t *m, const uint8_t data[8]);
 void bm_motor_get_state(const bm_motor_t *m, bm_motor_state_t *out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

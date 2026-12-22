@@ -13,6 +13,10 @@
 #include "bsp_uart.h"
 #include "daemon.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define MAIX_VISION_FRAME_LEN 9u
 
 typedef struct
@@ -52,5 +56,10 @@ void maix_vision_get_state(const maix_vision_t *dev, maix_vision_state_t *out);
 /* 打包 9 字节测试/发送帧。 */
 void maix_vision_pack(bool target_valid, int16_t x_mm, int16_t err_mm, uint8_t score,
                       uint8_t out_frame[MAIX_VISION_FRAME_LEN]);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

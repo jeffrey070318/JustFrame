@@ -9,6 +9,10 @@
 #include <stdint.h>
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef enum
 {
     BSP_ADC_1 = 1,
@@ -36,5 +40,10 @@ bsp_status_t bsp_adc_calibrate(bsp_adc_unit_t unit);
 
 /* 阻塞读取一次转换结果（12 位分辨率下范围 0~4095）。 */
 bsp_status_t bsp_adc_read(bsp_adc_dev_t *dev, uint16_t *value_out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

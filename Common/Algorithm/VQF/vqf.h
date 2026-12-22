@@ -14,6 +14,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef float vqf_real_t;
 typedef double vqf_double_t;
 
@@ -90,5 +94,10 @@ void vqf_update(vqf_t *f, const float gyro_rad_s[3], const float accel_m_s2[3]);
 
 /* 计算融合四元数、旋转矩阵、ZYX 欧拉角（rad）及连续偏航角（rad）。 */
 void vqf_output(vqf_t *f);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -12,6 +12,10 @@
 #include "bsp_status.h"
 #include "daemon.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define SUPERCAP_DEFAULT_TX_ID   0x061u
 #define SUPERCAP_DEFAULT_RX_ID   0x051u
 #define SUPERCAP_ENERGY_FULL_RAW 250.0f
@@ -60,8 +64,14 @@ typedef struct
 
 #pragma pack(pop)
 
-_Static_assert(sizeof(supercap_rx_frame_t) == 8u, "supercap_rx_frame_t 必须为 8 字节");
-_Static_assert(sizeof(supercap_tx_frame_t) == 8u, "supercap_tx_frame_t 必须为 8 字节");
+#ifdef __cplusplus
+#define JF_STATIC_ASSERT(cond, msg) static_assert(cond, msg)
+#else
+#define JF_STATIC_ASSERT(cond, msg) _Static_assert(cond, msg)
+#endif
+
+JF_STATIC_ASSERT(sizeof(supercap_rx_frame_t) == 8u, "supercap_rx_frame_t 必须为 8 字节");
+JF_STATIC_ASSERT(sizeof(supercap_tx_frame_t) == 8u, "supercap_tx_frame_t 必须为 8 字节");
 
 typedef struct
 {
@@ -101,7 +111,7 @@ bool supercap_parse_frame(supercap_state_t *out, const uint8_t data[8], uint32_t
 void supercap_get_state(const supercap_t *dev, supercap_state_t *out);
 bsp_status_t supercap_send_ctrl(supercap_t *dev, const supercap_tx_frame_t *ctrl);
 
-/* XRobot 超电 CAN 协议变体状态解析（同 ID 0x051，布局为 u8 limit + u16 chassis_w*100 + u16 ref_w*100 + u16 out_max*100 + u8 cap_pct）。 */
+/* XRobot 超电 CAN 协议变体状态解析（同 ID 0x051：u8 limit + u16 offset_chassis + u16 offset_ref + u16 out_max_w + u8 cap_pct；偏移功率编码为 (raw - 16384) / 64）。 */
 typedef struct
 {
     uint8_t power_limit_w;
@@ -112,5 +122,10 @@ typedef struct
 } supercap_xrobot_state_t;
 
 bool supercap_parse_xrobot_frame(const uint8_t data[8], supercap_xrobot_state_t *out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

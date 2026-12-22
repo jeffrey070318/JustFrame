@@ -13,6 +13,10 @@
 #include "bsp_uart.h"
 #include "daemon.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define REFEREE_SOF           0xA5u
 #define REFEREE_HEADER_LEN    5u
 #define REFEREE_CMD_ID_LEN    2u
@@ -59,7 +63,7 @@ typedef struct
     uint8_t power_output_bits; /* bit0:gimbal, bit1:chassis, bit2:shooter */
 } referee_robot_status_t;
 
-/* 0x0202 实时底盘功率和枪口热量数据（16 字节）。 */
+/* 0x0202 实时底盘缓冲能量和射击热量数据（RM2024 为 16B，RM2025/2026 取消第 2 路 17mm 热量后为 14B）。 */
 typedef struct
 {
     uint16_t chassis_voltage_mv;
@@ -71,7 +75,7 @@ typedef struct
     uint16_t shooter_42mm_heat;
 } referee_power_heat_t;
 
-/* 0x0203 机器人位置数据（16 字节）。 */
+/* 0x0203 机器人位置数据（RM2025/2026 为 12B，RM2024 含 4B 保留为 16B）。 */
 typedef struct
 {
     float x_m;
@@ -95,28 +99,31 @@ typedef struct
     float initial_speed_m_s;
 } referee_shoot_t;
 
-/* 0x0208 允许发弹量数据（6 字节）。 */
+/* 0x0208 允许发弹量数据（RM2025/2026 为 8B，RM2024 前 6B 兼容）。 */
 typedef struct
 {
     uint16_t allowance_17mm;
     uint16_t allowance_42mm;
     uint16_t remaining_gold;
+    uint16_t allowance_17mm_store;
 } referee_projectile_t;
 
-/* 0x0204 机器人增益数据（6 字节，RM2025 协议）。 */
+/* 0x0204 机器人增益与剩余能量数据（RM2025/2026 为 8B，RM2024 6B 兼容）。 */
 typedef struct
 {
     uint8_t recovery_buff;
-    uint8_t cooling_buff;
+    uint16_t cooling_buff;
     uint8_t defence_buff;
     uint8_t vulnerability_buff;
     uint16_t attack_buff;
+    uint8_t remaining_energy_bits;
 } referee_buff_t;
 
-/* 0x0209 机器人 RFID 状态（4 字节）。 */
+/* 0x0209 机器人 RFID 状态（RM2025/2026 含扩展高字节为 5B，兼容 4B）。 */
 typedef struct
 {
     uint32_t rfid_bits;
+    uint8_t rfid_bits_ext;
 } referee_rfid_t;
 
 /* 0x0302 自定义控制器交互数据（30 字节）。 */
@@ -207,5 +214,10 @@ uint16_t referee_pack_interactive(uint8_t seq, uint16_t sub_cmd_id,
 /* 打包哨兵自主决策 0x0120 交互帧（receiver_id 固定 0x8080）。 */
 uint16_t referee_pack_sentry_decision(uint8_t seq, uint16_t sender_id, uint32_t decision_bits,
                                       uint8_t *out_buf, size_t out_cap);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

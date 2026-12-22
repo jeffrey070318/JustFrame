@@ -8,6 +8,10 @@
 
 #include <stdbool.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     float r;   /* 速度因子（最大跟踪加速度），须 > 0 */
@@ -20,5 +24,10 @@ typedef struct
 bool td_fhan_init(td_fhan_t *td, float r, float h0, float init_val);
 void td_fhan_reset(td_fhan_t *td, float init_val);
 float td_fhan_update(td_fhan_t *td, float target, float dt_s);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

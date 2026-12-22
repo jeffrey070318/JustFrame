@@ -14,6 +14,10 @@
 #include "bsp_gpio.h"
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define STEPPER_28BYJ48_DEFAULT_TICK_HZ    10000u
 #define STEPPER_28BYJ48_MAX_STEP_HZ        1400
 #define STEPPER_28BYJ48_DEFAULT_TIMEOUT_MS 100u
@@ -58,5 +62,10 @@ int32_t stepper_28byj48_get_steps(const stepper_28byj48_t *dev);
 
 /* 定时中断驱动入口：按 tick_hz 频率推进一次加速度斜坡、超时保护与相位输出。 */
 void stepper_28byj48_tick(stepper_28byj48_t *dev);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

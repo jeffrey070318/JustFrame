@@ -12,6 +12,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #ifndef DAEMON_MAX_DEVS
 #define DAEMON_MAX_DEVS 64u
 #endif
@@ -56,5 +60,10 @@ bool daemon_is_group_online(daemon_group_t group);
 bool daemon_is_any_online(daemon_group_t group);
 uint8_t daemon_group_online_count(daemon_group_t group);
 uint8_t daemon_group_total_count(daemon_group_t group);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

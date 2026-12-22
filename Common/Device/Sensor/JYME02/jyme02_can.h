@@ -12,6 +12,10 @@
 #include "bsp_status.h"
 #include "daemon.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     float angle_rad;
@@ -43,5 +47,10 @@ typedef struct
 bsp_status_t jyme02_init(jyme02_t *dev, const jyme02_cfg_t *cfg);
 bool jyme02_parse_frame(jyme02_t *dev, const uint8_t data[8]);
 void jyme02_get_state(const jyme02_t *dev, jyme02_state_t *out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

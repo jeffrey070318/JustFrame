@@ -13,6 +13,10 @@
 #include "bsp_uart.h"
 #include "daemon.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* 协议定界字节与默认载荷容量配置 */
 #define HC05_FRAME_HEAD          0xAAu
 #define HC05_FRAME_END           0x55u
@@ -66,5 +70,10 @@ bsp_status_t hc05_send(hc05_t *dev, const uint8_t *data, uint8_t len);
 
 /* 原子读取最新一致接收状态快照（含 daemon 在线状态）。 */
 void hc05_get_state(const hc05_t *dev, hc05_state_t *out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

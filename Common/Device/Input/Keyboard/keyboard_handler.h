@@ -9,6 +9,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* 大疆 DBUS / VT13 / 裁判 0x0304 标准 16 位键盘位掩码定义。 */
 #define KB_KEY_W     (1u << 0)
 #define KB_KEY_S     (1u << 1)
@@ -50,5 +54,10 @@ bool kb_is_toggled(const kb_handler_t *kb, uint16_t mask);
 
 /* 组合键上升沿判定：当 modifier_mask 均处于按下态，且 key_bit 本拍发生上升沿时返回 true。 */
 bool kb_combo_rising(const kb_handler_t *kb, uint16_t modifier_mask, uint16_t key_bit);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

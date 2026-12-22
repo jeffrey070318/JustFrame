@@ -10,6 +10,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     uint8_t *buf;
@@ -40,5 +44,10 @@ size_t ring_buffer_peek(const ring_buffer_t *rb, uint8_t *out, size_t len);
 
 /* 丢弃队头最多 len 字节，返回实际丢弃数量。 */
 size_t ring_buffer_skip(ring_buffer_t *rb, size_t len);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

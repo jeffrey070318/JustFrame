@@ -103,7 +103,7 @@ bsp_status_t dbus_init(dbus_t *dev, const dbus_cfg_t *cfg)
         .parity = BSP_UART_PARITY_EVEN,
         .stop_bits = BSP_UART_STOPBITS_1,
         .rx_buf = NULL,
-        .rx_buf_size = DBUS_FRAME_SIZE,
+        .rx_buf_size = 72u,
         .rx_cb = dbus_uart_rx_cb,
         .ctx = dev,
     };

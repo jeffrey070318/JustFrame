@@ -11,6 +11,10 @@
 #include <stdint.h>
 #include "biquad_filter.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define IIR_SOS_MAX_STAGES 8u
 
 /* 单节二阶节系数，字段顺序与 MATLAB/SciPy sos 矩阵行 [b0, b1, b2, a0, a1, a2] 一致。 */
@@ -48,5 +52,10 @@ float iir_sos_update(iir_sos_t *f, float x);
 
 /* 批量滤波（允许 out == in 原位处理）。 */
 void iir_sos_process_block(iir_sos_t *f, const float *in, float *out, size_t len);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

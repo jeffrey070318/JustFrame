@@ -11,6 +11,10 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define MATH_PI         3.14159265358979323846f
 #define MATH_TWO_PI     6.28318530717958647692f
 #define MATH_HALF_PI    1.57079632679489661923f
@@ -355,5 +359,10 @@ static inline uint16_t math_float_to_float16(float x)
 
     return (uint16_t)(sign | ((uint16_t)(exp + 15) << 10) | (uint16_t)(mant >> 13));
 }
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

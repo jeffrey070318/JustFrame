@@ -12,6 +12,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #ifndef EVENT_BUS_MAX_EVENTS
 #define EVENT_BUS_MAX_EVENTS 16u
 #endif
@@ -36,5 +40,10 @@ bool event_bus_unsubscribe(event_id_t event, event_cb_t cb, void *ctx);
 
 /* 同步派发事件至当前全部订阅者，返回本次实际通知的订阅者数量。 */
 uint8_t event_bus_publish(event_id_t event, const void *payload);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

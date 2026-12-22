@@ -15,6 +15,10 @@
 #include "bsp_status.h"
 #include "daemon.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* 默认标准 CAN ID 映射（基址 0x30）：加速度与四元数偏移预留，当前解析角速度与欧拉角。 */
 #define XR_IMU_DEFAULT_BASE_ID   0x30u
 #define XR_IMU_DEFAULT_ACCEL_ID  (XR_IMU_DEFAULT_BASE_ID + 0u)
@@ -80,5 +84,10 @@ xr_imu_frame_t xr_imu_parse_frame(xr_imu_t *dev, uint32_t can_id, const uint8_t 
 
 /* 原子读取最新一致状态快照。 */
 void xr_imu_get_state(const xr_imu_t *dev, xr_imu_state_t *out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -10,6 +10,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     float period;       /* 单圈量程（如 8192.0f、360.0f、2*pi） */
@@ -65,5 +69,10 @@ static inline float zero_check_update(zero_check_t *zc, float raw_val)
     zc->continuous = raw_val + (float)zc->rounds * zc->period;
     return zc->continuous;
 }
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

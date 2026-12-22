@@ -10,6 +10,10 @@
 #include <stdint.h>
 #include "power_limit.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     float fallback_power_w;      /* 裁判与超电均离线时的兜底功率上限 [W] */
@@ -59,5 +63,10 @@ bool power_allocate_priority(const power_motor_model_t *models,
                              float max_power_w,
                              float *i_out,
                              float *move_scale_out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -9,6 +9,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define ROBOTICS_MAX_DOF 6u
 
 typedef struct
@@ -54,5 +58,10 @@ bool robotics_ik_pos(const robotics_arm_t *arm, const float target_pos[3],
 
 /* 基于虚功原理计算各关节静态重力补偿力矩 tau_g = sum(J_com_i^T * (-m_i * g)) [N·m]。 */
 bool robotics_gravity_torque(const robotics_arm_t *arm, const float *q_rad, float *tau_out_nm);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

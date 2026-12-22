@@ -75,7 +75,9 @@ static pid_gains_t pid_eval_gains(const pid_cfg_t *c, const pid_input_t *in,
         uint16_t i = 0u;
         while ((uint16_t)(i + 1u) < g->count && in->schedule > t[i + 1u].point)
             ++i;
-        const float k = (in->schedule - t[i].point) / (t[i + 1u].point - t[i].point);
+        float k = (in->schedule - t[i].point) / (t[i + 1u].point - t[i].point);
+        if (g->smooth_interp)
+            k = k * k * (3.0f - 2.0f * k);
         result.kp = t[i].gains.kp + k * (t[i + 1u].gains.kp - t[i].gains.kp);
         result.ki = t[i].gains.ki + k * (t[i + 1u].gains.ki - t[i].gains.ki);
         result.kd = t[i].gains.kd + k * (t[i + 1u].gains.kd - t[i].gains.kd);

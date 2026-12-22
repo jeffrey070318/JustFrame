@@ -11,6 +11,10 @@
 #include <stdint.h>
 #include "bsp_uart.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* 容量与协议常量：帧尾固定 0x6B，广播地址 0，X 固件速度上限 3000 RPM。 */
 #ifndef ZDT_MAX_MOTORS
 #define ZDT_MAX_MOTORS 4u
@@ -257,5 +261,10 @@ ZDT_Result_e ZDTMotor_RequestActualPosition(ZDT_Motor_t *motor);
 ZDT_Result_e ZDTMotor_RequestStatus(ZDT_Motor_t *motor);
 bool ZDTMotor_GetStatus(const ZDT_Motor_t *motor, ZDT_MotorStatus_t *status);
 bool ZDTMotor_IsFresh(const ZDT_Motor_t *motor, uint32_t now_ms, uint32_t max_age_ms);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -10,6 +10,10 @@
 #include <stdint.h>
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef enum
 {
     BSP_GPIO_PORT_A = 0,
@@ -46,5 +50,10 @@ bool bsp_gpio_read(bsp_gpio_pin_t pin);
 
 /* 为已开启 EXTI 的引脚注册边沿触发回调；同 EXTI 线号（0~15）重复注册将覆盖旧回调。 */
 bsp_status_t bsp_gpio_register_exti(bsp_gpio_pin_t pin, bsp_gpio_exti_cb_t cb, void *ctx);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

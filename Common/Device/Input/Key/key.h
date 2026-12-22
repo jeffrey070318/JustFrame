@@ -11,6 +11,10 @@
 #include "bsp_gpio.h"
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef enum
 {
     KEY_EVENT_NONE = 0,
@@ -42,5 +46,10 @@ key_event_t key_scan(key_t *dev, uint32_t now_ms);
 
 /* 返回消抖后的当前物理按压状态。 */
 bool key_is_pressed(const key_t *dev);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

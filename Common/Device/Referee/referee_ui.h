@@ -12,6 +12,10 @@
 #include "bsp_status.h"
 #include "referee.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define REFEREE_UI_MAX_GRAPHICS 32u
 #define REFEREE_UI_MAX_CHARS    8u
 #define REFEREE_UI_MAX_TEXT_LEN 30u
@@ -76,7 +80,11 @@ typedef struct
 } referee_ui_figure_t;
 #pragma pack(pop)
 
+#ifdef __cplusplus
+static_assert(sizeof(referee_ui_figure_t) == 15u, "referee_ui_figure_t 必须为 15 字节");
+#else
 _Static_assert(sizeof(referee_ui_figure_t) == 15u, "referee_ui_figure_t 必须为 15 字节");
+#endif
 
 /* 底层发包回调：返回 BSP_OK 才提交本次脏标记与序号，确保发送失败自动重传。 */
 typedef bsp_status_t (*referee_ui_tx_fn_t)(const uint8_t *frame, uint16_t len, void *ctx);
@@ -176,5 +184,10 @@ bool referee_ui_remove_char(referee_ui_t *ui, const char name[3]);
 
 /* 按 30 Hz 节拍调度发送一帧（返回 true 表示本次成功发出了一帧）。 */
 bool referee_ui_poll(referee_ui_t *ui, uint32_t now_ms);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

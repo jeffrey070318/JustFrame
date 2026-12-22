@@ -1,6 +1,6 @@
 /**
  * @file vt13.c
- * @brief VT13 图传遥控 21 字节流式同步、CRC16-CCITT-FALSE 校验与位解码实现。
+ * @brief VT13 图传遥控 21 字节流式同步、大疆官方反射 CRC16（0x8408）校验与位解码实现。
  */
 
 #include "vt13.h"
@@ -34,9 +34,7 @@ static uint16_t vt13_read_bits(const uint8_t *data, uint16_t bit_offset, uint8_t
 
 static bool vt13_decode_frame(const uint8_t raw[VT13_FRAME_SIZE], vt13_state_t *out, uint32_t now_ms)
 {
-    const uint16_t expected_crc = dji_crc16_ccitt_false(raw, 19u);
-    const uint16_t actual_crc = (uint16_t)raw[19] | ((uint16_t)raw[20] << 8);
-    if (expected_crc != actual_crc)
+    if (!dji_crc16_verify(raw, VT13_FRAME_SIZE))
         return false;
 
     int16_t ch[4];

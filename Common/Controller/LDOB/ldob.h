@@ -8,6 +8,10 @@
 
 #include <stdbool.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     float nominal_j;     /* 名义惯量 J [kg·m^2]，须 > 0 */
@@ -32,5 +36,10 @@ void ldob_reset(ldob_t *dob, float init_vel);
 
 /* 利用 Q(s)=wc/(s+wc) 实现无直接角速度微分的扰动估计：d_hat = Q(s)*(J*s + B)*w - Q(s)*u。 */
 float ldob_update(ldob_t *dob, float u_applied_nm, float vel_rad_s, float dt_s);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

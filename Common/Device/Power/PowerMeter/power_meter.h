@@ -13,6 +13,10 @@
 #include "bsp_status.h"
 #include "daemon.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define INA260_DEFAULT_ADDR 0x40u
 
 typedef struct
@@ -61,5 +65,10 @@ typedef struct
 
 bsp_status_t power_meter_can_init(power_meter_can_t *dev, const power_meter_can_cfg_t *cfg);
 void power_meter_can_get_state(const power_meter_can_t *dev, power_meter_state_t *out, bool *online_out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

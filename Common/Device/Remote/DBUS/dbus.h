@@ -12,6 +12,10 @@
 #include "bsp_uart.h"
 #include "daemon.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define DBUS_FRAME_SIZE 18u
 #define DBUS_CH_OFFSET  1024
 #define DBUS_CH_RANGE   660
@@ -65,5 +69,10 @@ bool dbus_parse_frame(dbus_state_t *out, const uint8_t *raw, uint16_t len, uint3
 
 /* 原子读取最新一致状态快照。 */
 void dbus_get_state(const dbus_t *dev, dbus_state_t *out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

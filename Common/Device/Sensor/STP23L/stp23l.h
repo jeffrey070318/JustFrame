@@ -13,6 +13,10 @@
 #include "bsp_uart.h"
 #include "daemon.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define STP23L_MAX_FRAME_LEN 204u
 
 typedef struct
@@ -47,5 +51,10 @@ typedef struct
 bsp_status_t stp23l_init(stp23l_t *dev, const stp23l_cfg_t *cfg);
 uint16_t stp23l_feed_bytes(stp23l_t *dev, const uint8_t *data, size_t len);
 void stp23l_get_state(const stp23l_t *dev, stp23l_state_t *out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

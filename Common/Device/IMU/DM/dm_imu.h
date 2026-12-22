@@ -15,6 +15,10 @@
 #include "bsp_status.h"
 #include "daemon.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* 主动模式数据帧类型（data[0]）；四种帧共用模块 MST_ID，当前解析角速度与欧拉角。 */
 #define DM_IMU_TYPE_ACCEL      1u
 #define DM_IMU_TYPE_GYRO       2u
@@ -81,5 +85,10 @@ dm_imu_frame_t dm_imu_parse_frame(dm_imu_t *dev, const uint8_t data[8], uint32_t
 
 /* 原子读取最新一致状态快照。 */
 void dm_imu_get_state(const dm_imu_t *dev, dm_imu_state_t *out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

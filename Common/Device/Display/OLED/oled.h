@@ -11,6 +11,10 @@
 #include "bsp_i2c.h"
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /* OLED 默认 7 位 I2C 地址（0x3C 对应 8 位写地址 0x78）与超时（ms） */
 #define OLED_DEFAULT_I2C_ADDR   0x3Cu
 #define OLED_DEFAULT_TIMEOUT_MS 50u
@@ -81,5 +85,10 @@ bsp_status_t oled_refresh(oled_t *dev);
 
 /* 写入内置 RoboMaster 图标并立即刷屏。 */
 bsp_status_t oled_show_logo(oled_t *dev);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -24,9 +24,9 @@ _Static_assert(sizeof(referee_power_heat_t) == 16u, "0x0202 结构体长度不�
 _Static_assert(sizeof(referee_robot_pos_t) == 16u, "0x0203 结构体长度不符");
 _Static_assert(sizeof(referee_hurt_t) == 1u, "0x0206 结构体长度不符");
 _Static_assert(sizeof(referee_shoot_t) == 7u, "0x0207 结构体长度不符");
-_Static_assert(sizeof(referee_projectile_t) == 6u, "0x0208 结构体长度不符");
-_Static_assert(sizeof(referee_buff_t) == 6u, "0x0204 结构体长度不符");
-_Static_assert(sizeof(referee_rfid_t) == 4u, "0x0209 结构体长度不符");
+_Static_assert(sizeof(referee_projectile_t) == 8u, "0x0208 结构体长度不符");
+_Static_assert(sizeof(referee_buff_t) == 8u, "0x0204 结构体长度不符");
+_Static_assert(sizeof(referee_rfid_t) == 5u, "0x0209 结构体长度不符");
 _Static_assert(sizeof(referee_custom_ctrl_t) == 30u, "0x0302 结构体长度不符");
 _Static_assert(sizeof(referee_vtm_remote_t) == 12u, "0x0304 结构体长度不符");
 
@@ -37,65 +37,107 @@ static void referee_dispatch_frame(referee_t *dev, const uint8_t *frame,
     const uint8_t *payload = frame + REFEREE_DATA_OFFSET;
 
     void *dst = NULL;
-    uint16_t expected_len = 0u;
+    uint16_t dst_size = 0u;
+    uint16_t min_len = 0u;
+    bool handled = false;
 
     switch (cmd_id)
     {
     case REFEREE_CMD_GAME_STATUS:
         dst = &dev->state.game_status;
-        expected_len = (uint16_t)sizeof(dev->state.game_status);
+        dst_size = (uint16_t)sizeof(dev->state.game_status);
+        min_len = dst_size;
         break;
     case REFEREE_CMD_ROBOT_STATUS:
         dst = &dev->state.robot_status;
-        expected_len = (uint16_t)sizeof(dev->state.robot_status);
+        dst_size = (uint16_t)sizeof(dev->state.robot_status);
+        min_len = dst_size;
         break;
     case REFEREE_CMD_POWER_HEAT:
-        dst = &dev->state.power_heat;
-        expected_len = (uint16_t)sizeof(dev->state.power_heat);
+        /* 兼容 RM2025/2026（14B，无第 2 路 17mm 热量）与 RM2024（16B）。 */
+        if (payload_len == 14u)
+        {
+            memset(&dev->state.power_heat, 0, sizeof(dev->state.power_heat));
+            memcpy(&dev->state.power_heat, payload, 12u);
+            memcpy(&dev->state.power_heat.shooter_42mm_heat, payload + 12u, 2u);
+            dev->state.power_heat_seq++;
+            handled = true;
+        }
+        else if (payload_len >= 16u)
+        {
+            memcpy(&dev->state.power_heat, payload, sizeof(dev->state.power_heat));
+            dev->state.power_heat_seq++;
+            handled = true;
+        }
         break;
     case REFEREE_CMD_ROBOT_POS:
+        /* RM2025/2026 为 12B（x/y/angle），RM2024 为 16B。 */
         dst = &dev->state.robot_pos;
-        expected_len = (uint16_t)sizeof(dev->state.robot_pos);
+        dst_size = (uint16_t)sizeof(dev->state.robot_pos);
+        min_len = 12u;
         break;
     case REFEREE_CMD_ROBOT_HURT:
         dst = &dev->state.hurt;
-        expected_len = (uint16_t)sizeof(dev->state.hurt);
+        dst_size = (uint16_t)sizeof(dev->state.hurt);
+        min_len = dst_size;
         break;
     case REFEREE_CMD_SHOOT_DATA:
         dst = &dev->state.shoot;
-        expected_len = (uint16_t)sizeof(dev->state.shoot);
+        dst_size = (uint16_t)sizeof(dev->state.shoot);
+        min_len = dst_size;
         break;
     case REFEREE_CMD_PROJECTILE:
+        /* RM2024 为 6B，RM2025/2026 新增储备发弹量为 8B。 */
         dst = &dev->state.projectile;
-        expected_len = (uint16_t)sizeof(dev->state.projectile);
+        dst_size = (uint16_t)sizeof(dev->state.projectile);
+        min_len = 6u;
         break;
     case REFEREE_CMD_ROBOT_BUFF:
-        dst = &dev->state.buff;
-        expected_len = (uint16_t)sizeof(dev->state.buff);
+        /* RM2025/2026 为 8B（cooling_buff 为 u16），RM2024 为 6B（cooling_buff 为 u8）。 */
+        if (payload_len == 6u)
+        {
+            memset(&dev->state.buff, 0, sizeof(dev->state.buff));
+            dev->state.buff.recovery_buff = payload[0];
+            dev->state.buff.cooling_buff = payload[1];
+            dev->state.buff.defence_buff = payload[2];
+            dev->state.buff.vulnerability_buff = payload[3];
+            memcpy(&dev->state.buff.attack_buff, payload + 4u, 2u);
+            handled = true;
+        }
+        else if (payload_len >= 8u)
+        {
+            memcpy(&dev->state.buff, payload, sizeof(dev->state.buff));
+            handled = true;
+        }
         break;
     case REFEREE_CMD_RFID_STATUS:
+        /* RM2024 为 4B，RM2025/2026 扩展高字节为 5B。 */
         dst = &dev->state.rfid;
-        expected_len = (uint16_t)sizeof(dev->state.rfid);
+        dst_size = (uint16_t)sizeof(dev->state.rfid);
+        min_len = 4u;
         break;
     case REFEREE_CMD_CUSTOM_CTRL:
         dst = &dev->state.custom_ctrl;
-        expected_len = (uint16_t)sizeof(dev->state.custom_ctrl);
+        dst_size = (uint16_t)sizeof(dev->state.custom_ctrl);
+        min_len = dst_size;
         break;
     case REFEREE_CMD_VTM_REMOTE:
         dst = &dev->state.vtm_remote;
-        expected_len = (uint16_t)sizeof(dev->state.vtm_remote);
+        dst_size = (uint16_t)sizeof(dev->state.vtm_remote);
+        min_len = dst_size;
         break;
     default:
         break;
     }
 
-    if (dst != NULL && payload_len == expected_len)
+    if (!handled && dst != NULL && payload_len >= min_len)
     {
-        memcpy(dst, payload, expected_len);
+        const uint16_t copy_len = (payload_len < dst_size) ? payload_len : dst_size;
+        if (copy_len < dst_size)
+            memset(dst, 0, dst_size);
+        memcpy(dst, payload, copy_len);
         if (cmd_id == REFEREE_CMD_ROBOT_STATUS)
             dev->state.robot_status_seq++;
-        else if (cmd_id == REFEREE_CMD_POWER_HEAT)
-            dev->state.power_heat_seq++;
         else if (cmd_id == REFEREE_CMD_CUSTOM_CTRL)
             dev->state.custom_ctrl_seq++;
         else if (cmd_id == REFEREE_CMD_VTM_REMOTE)

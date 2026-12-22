@@ -9,6 +9,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #ifndef SOFT_TIMER_MAX_COUNT
 #define SOFT_TIMER_MAX_COUNT 16u
 #endif
@@ -46,5 +50,10 @@ bool soft_timer_restart(soft_timer_mgr_t *mgr, int8_t handle, uint32_t new_perio
 
 /* 轮询触发全部到期定时器，返回本次触发数量。 */
 uint8_t soft_timer_poll(soft_timer_mgr_t *mgr);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

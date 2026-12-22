@@ -12,6 +12,10 @@
 #include "bsp_status.h"
 #include "daemon.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     float pos_rad;
@@ -61,5 +65,10 @@ bsp_status_t xiaomi_motor_send_mit(xiaomi_motor_t *m, float pos_rad, float vel_r
 
 bool xiaomi_motor_parse_frame(xiaomi_motor_t *m, uint32_t ext_id, const uint8_t data[8]);
 void xiaomi_motor_get_state(const xiaomi_motor_t *m, xiaomi_motor_state_t *out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

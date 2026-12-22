@@ -11,6 +11,10 @@
 #include "bsp_gpio.h"
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     bsp_gpio_pin_t pin;
@@ -36,5 +40,10 @@ bsp_status_t gpio_actuator_toggle(gpio_actuator_t *act);
 
 bsp_status_t gpio_sensor_init(gpio_sensor_t *sen, bsp_gpio_pin_t pin, bool active_high, uint16_t debounce_ms);
 bool gpio_sensor_poll(gpio_sensor_t *sen, uint32_t now_ms);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

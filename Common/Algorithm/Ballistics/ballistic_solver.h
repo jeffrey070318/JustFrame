@@ -9,6 +9,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     float bullet_speed_m_s; /* 弹丸初速 [m/s]（如 25.0） */
@@ -55,5 +59,10 @@ bool ballistic_solve_pitch(const ballistic_cfg_t *cfg, float horiz_dist_m, float
 /* 针对运动+旋转目标进行飞行时间外推与最优装甲板选板，输出云台目标角度。 */
 bool ballistic_solve_target(const ballistic_cfg_t *cfg, const ballistic_target_t *target,
                             float cur_yaw_rad, ballistic_solution_t *out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

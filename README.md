@@ -1,5 +1,7 @@
 # JustFrame (JF)
 
+> Just a frame for RoboMaster.
+
 Author：Jeffrey070318(ZhengJiafeng)
 
 面向 RoboMaster 多板卡、全兵种的嵌入式电控底座。核心结构采用 **共享底座（Common） + 标准板卡（Board） + 兵种应用（Robot）** 平级三层分离，兼顾异构双板、同车协议统一与主机单元测试。

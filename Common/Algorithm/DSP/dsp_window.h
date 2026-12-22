@@ -9,6 +9,10 @@
 #include <stdbool.h>
 #include <stddef.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef enum
 {
     DSP_WIN_RECT = 0u,
@@ -40,5 +44,10 @@ float dsp_window_apply(dsp_window_type_t type, const float *in, float *out, size
 
 /* 使用预生成窗系数数组加窗（允许 out == in 原位处理）。 */
 bool dsp_window_apply_buf(const float *win, const float *in, float *out, size_t len);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

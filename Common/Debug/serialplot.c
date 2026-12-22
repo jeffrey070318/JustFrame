@@ -26,10 +26,14 @@ bsp_status_t serialplot_send_float_uart(bsp_uart_dev_t *uart, const float *chann
 {
     if (uart == NULL)
         return BSP_ERR_INVALID_ARG;
+    if (mode != BSP_UART_TX_BLOCKING && !bsp_uart_is_tx_ready(uart))
+        return BSP_ERR_BUSY;
 
-    uint8_t buf[1u + SERIALPLOT_MAX_CHANNELS * 4u];
-    const uint16_t len = serialplot_pack_float(channels, ch_count, buf, sizeof(buf));
+    /* 32B 对齐静态发送缓冲，避免异步 IT/DMA 模式下栈帧销毁及 H7 D-Cache 缓存行串扰。 */
+    static uint8_t s_tx_buf[(1u + SERIALPLOT_MAX_CHANNELS * 4u + 31u) & ~31u]
+        __attribute__((aligned(32)));
+    const uint16_t len = serialplot_pack_float(channels, ch_count, s_tx_buf, sizeof(s_tx_buf));
     if (len == 0u)
         return BSP_ERR_INVALID_ARG;
-    return bsp_uart_send(uart, buf, len, mode);
+    return bsp_uart_send(uart, s_tx_buf, len, mode);
 }

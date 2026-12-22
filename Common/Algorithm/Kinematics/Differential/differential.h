@@ -8,6 +8,10 @@
 
 #include <stdbool.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     float wheel_radius_m;  /* 车轮半径 [m]，须 > 0 */
@@ -46,5 +50,10 @@ bool odometry_2d_update(odometry_2d_t *odom, const diff_kin_t *d,
 /* 计算当前位姿到目标点的直线距离 [m] 与最短有向航向误差 [rad]（[-pi, pi)）。 */
 void odometry_2d_to_goal(const odometry_2d_t *odom, float goal_x_m, float goal_y_m,
                          float *dist_m_out, float *heading_err_rad_out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

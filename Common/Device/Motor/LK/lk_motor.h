@@ -12,6 +12,10 @@
 #include "bsp_status.h"
 #include "daemon.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     int8_t temp_c;
@@ -59,5 +63,10 @@ bsp_status_t lk_motor_send_multi4(bsp_can_bus_t bus, const int16_t iq_ctrl[4]);
 
 bool lk_motor_parse_frame(lk_motor_t *m, const uint8_t data[8]);
 void lk_motor_get_state(const lk_motor_t *m, lk_motor_state_t *out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

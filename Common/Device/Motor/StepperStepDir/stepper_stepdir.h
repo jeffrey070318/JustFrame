@@ -11,6 +11,10 @@
 #include "bsp_gpio.h"
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     bsp_gpio_pin_t step_pin;
@@ -45,5 +49,10 @@ void stepper_sd_zero(stepper_sd_t *dev);
 int32_t stepper_sd_tick(stepper_sd_t *dev, float dt_s);
 
 bool stepper_sd_is_idle(const stepper_sd_t *dev);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

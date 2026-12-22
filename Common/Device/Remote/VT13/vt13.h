@@ -13,6 +13,10 @@
 #include "bsp_uart.h"
 #include "daemon.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define VT13_FRAME_SIZE 21u
 #define VT13_HEADER_0   0xA9u
 #define VT13_HEADER_1   0x53u
@@ -71,10 +75,15 @@ typedef struct
 /* 打开串口并自动覆写为 921600 bps 8N1，启动 DMA 空闲接收。 */
 bsp_status_t vt13_init(vt13_t *dev, const vt13_cfg_t *cfg);
 
-/* 流式喂入任意长度字节流（自动同步 0xA9 0x53 帧头与 CRC16-CCITT-FALSE），返回成功解包帧数。 */
+/* 流式喂入任意长度字节流（自动同步 0xA9 0x53 帧头与大疆反射 CRC16），返回成功解包帧数。 */
 uint16_t vt13_feed_bytes(vt13_t *dev, const uint8_t *data, size_t len, uint32_t now_ms);
 
 /* 原子读取最新一致状态快照。 */
 void vt13_get_state(const vt13_t *dev, vt13_state_t *out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

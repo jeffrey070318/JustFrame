@@ -9,6 +9,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     uint8_t mode;       /* 0x41=数字红灯关, 0x73=模拟红灯亮 */
@@ -22,5 +26,10 @@ typedef struct
 
 /* 解析 PS2 经典 9 字节返回帧（raw[1]=mode, raw[2]=0x5A, raw[3..4]=按键低有效, raw[5..8]=RX/RY/LX/LY）。 */
 bool ps2_parse_frame(const uint8_t raw[9], ps2_state_t *out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -11,6 +11,10 @@
 #include "bsp_rs485.h"
 #include "bsp_status.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define UNITREE_GO_TX_LEN 17u
 #define UNITREE_GO_RX_LEN 16u
 
@@ -43,5 +47,10 @@ bool unitree_go_pack_cmd(const unitree_go_cmd_t *cmd, uint8_t out_frame[UNITREE_
 bool unitree_go_parse_resp(const uint8_t frame[UNITREE_GO_RX_LEN], unitree_go_state_t *out);
 
 bsp_status_t unitree_go_send(bsp_rs485_t *rs485, const unitree_go_cmd_t *cmd);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

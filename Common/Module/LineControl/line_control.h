@@ -9,6 +9,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef struct
 {
     float base_speed;       /* 直线基础速度（任意统一速度单位） */
@@ -52,5 +56,10 @@ bool line_ctrl_update_dual(line_ctrl_t *lc, float left_black, float right_black,
 
 /* 多路数字灰度加权偏差计算：bits bit[i]=1 表示第 i 路检测到黑线，输出归一化偏差 [-1, 1]。 */
 bool line_ctrl_weighted_error(uint16_t bits, uint8_t count, float *err_out, uint8_t *active_cnt_out);
+
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif
