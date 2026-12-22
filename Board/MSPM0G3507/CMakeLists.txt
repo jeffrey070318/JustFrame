@@ -13,6 +13,7 @@ set(JF_BOARD_CORE_SOURCES
 )
 
 set(JF_BOARD_BSP_SOURCES
+    BSP/bsp_atomic_shim.c
     BSP/bsp_dcache.c
     BSP/bsp_dwt.c
     BSP/bsp_gpio.c

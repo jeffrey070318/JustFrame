@@ -32,6 +32,7 @@ jobs:
       matrix:
         preset:
           - template-bench-DM_MC02_H723-Debug
+          - template-cpp_minimal-DM_MC02_H723-Debug
           - template-minimal-DM_MC02_H723-Release
           - template-f407_minimal-DJI_C_F407-Debug
           - template-tkx_minimal-TKX_F407-Debug

@@ -36,6 +36,26 @@
             }
         },
         {
+            "name": "template-cpp_minimal-DM_MC02_H723-Debug",
+            "inherits": "base",
+            "toolchainFile": "${sourceDir}/Board/DM_MC02_H723/toolchain.cmake",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "ACTIVE_ROBOT": "template",
+                "ACTIVE_NODE": "cpp_minimal"
+            }
+        },
+        {
+            "name": "template-cpp_minimal-DM_MC02_H723-Release",
+            "inherits": "base",
+            "toolchainFile": "${sourceDir}/Board/DM_MC02_H723/toolchain.cmake",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "ACTIVE_ROBOT": "template",
+                "ACTIVE_NODE": "cpp_minimal"
+            }
+        },
+        {
             "name": "template-f103_minimal-STM32F103C8T6-Debug",
             "inherits": "base",
             "toolchainFile": "${sourceDir}/Board/STM32F103C8T6/toolchain.cmake",
@@ -168,6 +188,14 @@
         {
             "name": "template-bench-DM_MC02_H723-Release",
             "configurePreset": "template-bench-DM_MC02_H723-Release"
+        },
+        {
+            "name": "template-cpp_minimal-DM_MC02_H723-Debug",
+            "configurePreset": "template-cpp_minimal-DM_MC02_H723-Debug"
+        },
+        {
+            "name": "template-cpp_minimal-DM_MC02_H723-Release",
+            "configurePreset": "template-cpp_minimal-DM_MC02_H723-Release"
         },
         {
             "name": "template-f103_minimal-STM32F103C8T6-Debug",
