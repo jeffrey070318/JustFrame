@@ -16,6 +16,66 @@
             }
         },
         {
+            "name": "balance_infantry-chassis-DM_MC02_H723-Debug",
+            "inherits": "base",
+            "toolchainFile": "${sourceDir}/Board/DM_MC02_H723/toolchain.cmake",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "ACTIVE_ROBOT": "balance_infantry",
+                "ACTIVE_NODE": "chassis"
+            }
+        },
+        {
+            "name": "balance_infantry-chassis-DM_MC02_H723-Release",
+            "inherits": "base",
+            "toolchainFile": "${sourceDir}/Board/DM_MC02_H723/toolchain.cmake",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "ACTIVE_ROBOT": "balance_infantry",
+                "ACTIVE_NODE": "chassis"
+            }
+        },
+        {
+            "name": "balance_infantry-chassis_one-DM_MC02_H723-Debug",
+            "inherits": "base",
+            "toolchainFile": "${sourceDir}/Board/DM_MC02_H723/toolchain.cmake",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "ACTIVE_ROBOT": "balance_infantry",
+                "ACTIVE_NODE": "chassis_one"
+            }
+        },
+        {
+            "name": "balance_infantry-chassis_one-DM_MC02_H723-Release",
+            "inherits": "base",
+            "toolchainFile": "${sourceDir}/Board/DM_MC02_H723/toolchain.cmake",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "ACTIVE_ROBOT": "balance_infantry",
+                "ACTIVE_NODE": "chassis_one"
+            }
+        },
+        {
+            "name": "balance_infantry-gimbal-DM_MC02_H723-Debug",
+            "inherits": "base",
+            "toolchainFile": "${sourceDir}/Board/DM_MC02_H723/toolchain.cmake",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "ACTIVE_ROBOT": "balance_infantry",
+                "ACTIVE_NODE": "gimbal"
+            }
+        },
+        {
+            "name": "balance_infantry-gimbal-DM_MC02_H723-Release",
+            "inherits": "base",
+            "toolchainFile": "${sourceDir}/Board/DM_MC02_H723/toolchain.cmake",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "ACTIVE_ROBOT": "balance_infantry",
+                "ACTIVE_NODE": "gimbal"
+            }
+        },
+        {
             "name": "template-bench-DM_MC02_H723-Debug",
             "inherits": "base",
             "toolchainFile": "${sourceDir}/Board/DM_MC02_H723/toolchain.cmake",
@@ -180,6 +240,30 @@
         {
             "name": "host-tests",
             "configurePreset": "host-tests"
+        },
+        {
+            "name": "balance_infantry-chassis-DM_MC02_H723-Debug",
+            "configurePreset": "balance_infantry-chassis-DM_MC02_H723-Debug"
+        },
+        {
+            "name": "balance_infantry-chassis-DM_MC02_H723-Release",
+            "configurePreset": "balance_infantry-chassis-DM_MC02_H723-Release"
+        },
+        {
+            "name": "balance_infantry-chassis_one-DM_MC02_H723-Debug",
+            "configurePreset": "balance_infantry-chassis_one-DM_MC02_H723-Debug"
+        },
+        {
+            "name": "balance_infantry-chassis_one-DM_MC02_H723-Release",
+            "configurePreset": "balance_infantry-chassis_one-DM_MC02_H723-Release"
+        },
+        {
+            "name": "balance_infantry-gimbal-DM_MC02_H723-Debug",
+            "configurePreset": "balance_infantry-gimbal-DM_MC02_H723-Debug"
+        },
+        {
+            "name": "balance_infantry-gimbal-DM_MC02_H723-Release",
+            "configurePreset": "balance_infantry-gimbal-DM_MC02_H723-Release"
         },
         {
             "name": "template-bench-DM_MC02_H723-Debug",
