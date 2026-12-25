@@ -40,10 +40,10 @@ add_library(jf_board_iface INTERFACE)
 target_compile_definitions(jf_board_iface INTERFACE
     __MSPM0G3507__
     JF_USE_FREERTOS=0
-    TOPIC_BUS_MAX_TOPICS=8u
-    TOPIC_BUS_MAX_SUBSCRIBERS=16u
-    TOPIC_BUS_MAX_PAYLOAD_SIZE=64u
-    DAEMON_MAX_DEVS=16u
+    JF_TOPIC_BUS_MAX_TOPICS=8u
+    JF_TOPIC_BUS_MAX_SUBSCRIBERS=16u
+    JF_TOPIC_BUS_MAX_PAYLOAD_SIZE=64u
+    JF_DAEMON_MAX_DEVS=16u
 )
 target_include_directories(jf_board_iface INTERFACE
     "${CMAKE_CURRENT_SOURCE_DIR}/BSP"

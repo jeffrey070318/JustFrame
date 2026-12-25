@@ -1,7 +1,7 @@
 # 板载冒烟测试节点构建配置
 
 target_sources(${JF_FIRMWARE_TARGET} PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/app_main.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/app_main.cpp"
 )
 
 target_include_directories(${JF_FIRMWARE_TARGET} PRIVATE
