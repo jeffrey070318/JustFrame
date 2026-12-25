@@ -7,10 +7,12 @@
 #include <stddef.h>
 
 #if defined(BOARD_ENABLE_USB_CDC) && BOARD_ENABLE_USB_CDC
+#include "usb_device.h"
 #include "usbd_cdc_if.h"
 
 extern USBD_HandleTypeDef hUsbDeviceHS;
 static bsp_usb_cfg_t s_usb_cfg;
+static bool s_usb_started;
 
 static void usb_rx_bridge(const uint8_t *buf, uint32_t len)
 {
@@ -32,7 +34,13 @@ bsp_status_t bsp_usb_init(const bsp_usb_cfg_t *cfg)
     const uint32_t primask = __get_PRIMASK();
     __disable_irq();
     s_usb_cfg = *cfg;
+    const bool need_start = !s_usb_started;
+    s_usb_started = true;
     __set_PRIMASK(primask);
+
+    if (need_start)
+        MX_USB_DEVICE_Init();
+
     return BSP_OK;
 }
 
